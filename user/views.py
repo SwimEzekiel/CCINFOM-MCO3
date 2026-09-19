@@ -1,5 +1,9 @@
 from django.shortcuts import render, HttpResponse
+from django.template import loader
 
 # Create your views here.
 def index(request):
-	return HttpResponse(b"Helo king, you're at the root")
+	# send html
+	# template = loader.get_template("user/index.html")
+
+	return render(request, "user/index.html")
