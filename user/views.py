@@ -4,8 +4,6 @@ from django.template import loader
 import sqlite3
 import json
 
-
-
 # Create your views here.
 def index(request):
 	# send html
@@ -15,9 +13,18 @@ def index(request):
 	connection = sqlite3.connect("./db/app.db")
 	cursor = connection.cursor()
 
-	locations = cursor.execute(
-			"SELECT ProjectLongitude, ProjectLatitude  FROM PROJECTS"
-		).fetchall()
-	locs_json = json.dumps(locations)
+	# contractor, name, budget, contractor
 
-	return render(request, "user/index.html", { "locations_json" : locs_json })
+	locations = cursor.execute("""
+		SELECT
+			PROJECTS.ProjectLongitude,
+			PROJECTS.ProjectLatitude,
+			PROJECTS.ProjectName,
+			PROJECTS.ProjectBudget,
+			CONTRACTORS.ContractorName
+		FROM PROJECTS
+		INNER JOIN CONTRACTORS ON PROJECTS.ContractorID = CONTRACTORS.ContractorID
+	""").fetchall()
+
+
+	return render(request, "user/index.html", { "locations_json" : json.dumps(locations), "locations": locations })

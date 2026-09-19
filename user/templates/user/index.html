@@ -4,6 +4,18 @@
 <head>
 	<title>CCINFOM MCO3 Prototype</title>
 
+	<!-- Google Fonts - Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- DaisyUI CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
 	<!-- LeafletJS stuff -->
 
 	 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -22,11 +34,50 @@
 </head>
 
 <body>
-	<h1>Map test</h1>
-	<div id="map" style="display: flex; align-items: center; justify-content: center; min-width: 80vw; min-height: 80vh;">
+
+
+	<div class="flex items-center justify-center min-w-80 h-screen gap-5">
+
+
+			<div class="card bg-base-100 shadow-sm aura aura-rainbow">
+				<div class="card-body">
+					<figure>
+						<div id="map" class="flex align-center justify-center grow min-w-200 min-h-120">
+						</div>
+					</figure>
+				</div>
+			</div>
+
+			<div class="card bg-base-100 w-96 shadow-sm aura aura-rainbow">
+				<div class="card-body">
+					<ul class="list bg-base-100 rounded-box">
+						<h2 class="card-title bg-base-100 rounded-box tracking-wide p-4 pb-2 align-center">Flood Control Reports</h2>
+						<li class="p-4 pb-2 opacity-60 tracking-wide">Locations</li>
+
+				  		{% for location in locations %}
+
+						<li class="list-row">
+							<div>
+								<div>{{ location.4 }}</div>
+
+								<div class="text-xs uppercase font-semibold opacity-60 flex items-center align-center">
+									<div class="badge badge-soft badge-error ">Unfinished</div>
+									₱ {{ location.3 }}.00
+								</div>
+							</div>
+							<p class="list-col-wrap text-xs">
+								{{ location.2 }}
+							</p>
+
+						</li>
+
+						{% endfor %}
+					</ul>
+				</div>
+			</div>
+
 
 	</div>
-
 </body>
 
 <script>
@@ -42,10 +93,9 @@
 	    attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
 	}).addTo(map);
 
-	locations.forEach( coordinate => {
-		console.log("adding coordinate", coordinate);
-		L.marker(coordinate).addTo(map);
+	locations.forEach( location => {
+		console.log("adding coordinate", location);
+		L.marker([location[0], location[1]]).addTo(map);
 	} );
 </script>
-
 </html>
