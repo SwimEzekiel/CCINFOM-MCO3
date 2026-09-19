@@ -4,6 +4,7 @@
 <head>
 	<title>CCINFOM MCO3 Prototype</title>
 
+	<!-- LeafletJS stuff -->
 
 	 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
@@ -16,26 +17,35 @@
      	#map { height: 180px; }
      </style>
 
+     <!-- LeafletJS end -->
 
 </head>
 
 <body>
-	 <div id="map" style="display: flex; align-items: center; justify-content: center; min-width: 100vw; min-height: 100vh;">
-		<h1>Map test</h1>
-		 <div id="map"></div>
-		</div>
+	<h1>Map test</h1>
+	<div id="map" style="display: flex; align-items: center; justify-content: center; min-width: 80vw; min-height: 80vh;">
+
+	</div>
 
 </body>
 
 <script>
-	var map = L.map('map');
-	map.setView([51.505, -0.09], 13);
+	L.TileLayer.prototype.options.referrerPolicy = 'strict-origin-when-cross-origin'; // https://github.com/Leaflet/Leaflet/issues/10156
 
+	const map = L.map('map');
+	map.setView([14.564616209234488, 120.99410178212848], 13);
+
+	const locations = {{ locations_json|safe }};
 
 	L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
 	    maxZoom: 19,
 	    attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
 	}).addTo(map);
+
+	locations.forEach( coordinate => {
+		console.log("adding coordinate", coordinate);
+		L.marker(coordinate).addTo(map);
+	} );
 </script>
 
 </html>
