@@ -5,6 +5,6 @@ from fastapi.responses import FileResponse
 
 app = FastAPI()
 
-@app.get("/", response_class=FileResponse)
+@app.get("/")
 async def root():
 	return FileResponse("./client/index.html")
