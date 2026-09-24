@@ -27,3 +27,18 @@ CREATE TABLE Location (
     CONSTRAINT  valid_risk    CHECK (floodrisk BETWEEN 0 AND 1),
     CONSTRAINT  valid_pop     CHECK (population >= 0)
 ) ENGINE = InnoDB;
+
+-- ======================================================
+--  2. Contractor 
+-- ======================================================
+
+CREATE TABLE Contractor (
+    ContractorID    INT             NOT NULL AUTO_INCREMENT,
+    Name            VARCHAR(128)    NOT NULL,
+    Ownership       ENUM('Government', 'Private', 'PPP',
+                         'Non-profit', 'Co-op', 'Joint Venture', 'Indigenous')
+                                    NOT NULL,
+    Classification  ENUM('General', 'Specialty')
+                                    NOT NULL,
+    CONSTRAINT      pk_conID    PRIMARY KEY (ContractorID)
+)
