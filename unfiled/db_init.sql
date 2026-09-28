@@ -160,3 +160,16 @@ INSERT INTO Location (Municipality, Province, Region, Area, Population) VALUES
 ('Tanza', 'Cavite', 'Region IV-A', 78.33, 312116),
 ('Ternate', 'Cavite', 'Region IV-A', 59.93, 664625),
 ('Trece Martires', 'Cavite', 'Region IV-A', 39.1, 664625);
+
+-- ======================================================
+--  2. Contractor
+-- ======================================================
+
+INSERT INTO Contractor (ContName, Ownership, Classification) VALUES
+('ALMAKAR BUILDERS & METAL WORKS', 'Private', 'General'),
+('R.C. SIMON CONSTRUCTION', 'Private', 'General'),
+('OMNICON BUILDERS', 'Private', 'General'),
+('TRIPLE 8 CONSTRUCTION & SUPPLY INC', 'Private', 'General'),
+('TWO DEGREES CONSTRUCTION & SUPPLY', 'Private', 'General'),
+('REND ENTERPRISES AND GENERAL CONTRACTOR', 'Private', 'General'),
+('T.E. TRINIDAD CONSTRUCTION', 'Private', 'General');
