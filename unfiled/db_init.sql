@@ -87,7 +87,7 @@ CREATE TABLE Project (
                          'Ghost',
                          'N/A')         NOT NULL,
     Source          ENUM('Website',
-                         'Other')       NOT NULL,
+                         'Other')       NOT NULL DEFAULT 'Website',
     CONSTRAINT      pk_projID           PRIMARY KEY (ProjectID),
     CONSTRAINT      fk_contID           FOREIGN KEY (ContractorID) REFERENCES Contractor(ContractorID),
     CONSTRAINT      fk_locID            FOREIGN KEY (LocationID)   REFERENCES Location(LocationID)
@@ -102,8 +102,8 @@ CREATE TABLE User (
     UserID              INT          NOT NULL AUTO_INCREMENT,
     Username            VARCHAR(128) NOT NULL,
     PasswordHash        VARCHAR(128) NOT NULL,
-    Reports             INT          NOT NULL,
-    ParticipationScore  INT          NOT NULL,
+    Reports             INT          NOT NULL DEFAULT 0,
+    ParticipationScore  INT          DEFAULT NULL,
     CONSTRAINT          pk_userID    PRIMARY KEY (UserID),
     CONSTRAINT          uniq_name    UNIQUE(Username)
 ) ENGINE = InnoDB;
@@ -120,8 +120,8 @@ CREATE TABLE Report (
                          'Ongoing',
                          'Completed',
                          'Ghost',
-                         'N/A')         NOT NULL,
-    Description     VARCHAR(512)        NOT NULL,
+                         'N/A')         NOT NULL DEFAULT 'N/A',
+    Description     VARCHAR(512)        NOT NULL DEFAULT 'N/A',
     Longitude       DOUBLE              NOT NULL,
     Latitude        DOUBLE              NOT NULL,
     CONSTRAINT      pk_repID            PRIMARY KEY(ReportID),
@@ -131,7 +131,7 @@ CREATE TABLE Report (
 
 
 -- ******************************************************
---              POPULATION WITH SAMPLE DATA
+--                   INSERT SAMPLE DATA
 -- ******************************************************
 
 -- ======================================================
@@ -172,4 +172,66 @@ INSERT INTO Contractor (ContName, Ownership, Classification) VALUES
 ('TRIPLE 8 CONSTRUCTION & SUPPLY INC', 'Private', 'General'),
 ('TWO DEGREES CONSTRUCTION & SUPPLY', 'Private', 'General'),
 ('REND ENTERPRISES AND GENERAL CONTRACTOR', 'Private', 'General'),
-('T.E. TRINIDAD CONSTRUCTION', 'Private', 'General');
+('T.E. TRINIDAD CONSTRUCTION', 'Private', 'General'),
+('FE S. REYES GENERAL CONTRACTOR CORP.', 'Private', 'General'),
+('R2A CONSTRUCTION & TRADING CORPORATION', 'Private', 'General');
+
+-- ======================================================
+--  3. Project
+-- ======================================================
+
+INSERT INTO Project (ContractorID, LocationID, ProjName, Budget, YearStart) VALUES
+(1,	2,	'Construction/ Rehabilitation/ Improvement of Reinforced Concrete Box Culvert along Cavite-Batangas Rd - K0018 + (-050), Bacoor City, Cavite',	29399135.28,	2022),
+(1,	2,	'Construction/ Rehabilitation/ Improvement of Reinforced Concrete Box Culvert along Cavite-Batangas Rd - K0018 + (-137), Bacoor City, Cavite',	29398828.55,	2022),
+(8,	20,	'Concreting of Drainage System at Barangay Amaya 6, Tanza, Cavite',	4950000,	2022),
+(2,	20,	'Concreting of Drainage System at Barangay Poblacion 2, Tanza, Cavite',	4950000,	2022),
+(8,	20,	'Concreting of Drainage System at Barangay Poblacion 3, Tanza, Cavite',	4950000,	2022),
+(3,	2,	'Construction (Completion) of Drainage and Other Improvements at Greenvalley, Brgy. San Nicolas 3, Bacoor, Cavite',	3457587.29,	2023),
+(4,	7,	'Construction of Box Culvert, Barangay Mariano Dacon, General Mariano Alvarez, Cavite',	4949953.47,	2022),
+(5,	16,	'Construction of Canal Lining in Barangay Bagbag II (Farmers Village), Rosario, Cavite',	4899144.03,	2023),
+(6,	16,	'Construction of Canal Lining in Barangay Poblacion (J. Castro and N. Ner Streets), Rosario, Cavite',	4898131.51,	2023),
+(5,	16,	'Construction of Canal Lining in Barangay Silangan II (Norveuric Subdivision) Rosario, Cavite',	4899147.67,	2023),
+(4,	3,	'Construction of Drainage (Bulangan), Barangay Maduya, Carmona, Cavite',	4949610.57,	2022),
+(4,	3,	'Construction of Drainage (Lotehan), Barangay Mabuhay, Carmona, Cavite',	9899912.64,	2022),
+(4,	3,	'Construction of Drainage (Phase III), Barangay Milagrosa, Carmona, Cavite',	7919708.15,	2022),
+(1,	16,	'Construction of Drainage along Noveleta Naic-Tagaytay Road, Rosario, Cavite, K0027 + 383-K0028 + 453.375 (Both Sides) (Phase 1)',	24500000,	2022),
+(1,	16,	'Construction of Drainage along Noveleta Naic-Tagaytay Road, Rosario, Cavite, K0028 + 453.375 - K0029 + 523.75 (Both Sides) (Phase 2)',	24500000,	2022),
+(2,	20,	'Construction of Drainage at Barangay Poblacion 3, Tanza, Cavite',	4950000,	2022),
+(9,	9,	'Construction of Drainage at Barangay Tanzang Luma V, Imus, Cavite',	4900000,	2022),
+(1,	7,	'Construction of Drainage Barangay Francisco Reyes, General Mariano Alvarez, Cavite',	4949879.02,	2023),
+(1,	7,	'Construction of Drainage Barangay Ramon Cruz, General Mariano Alvarez, Cavite',	4949968.51,	2023),
+(7,	11,	'Construction of Drainage System in Barangay Poblacion, Kawit, Cavite',	6855432.89,	2023);
+
+-- ======================================================
+--  4. User
+-- ======================================================
+INSERT INTO User (Username, PasswordHash) VALUES
+('Urshifu', 'thedarkfighter'),
+('Empoleon', 'emperorpenguin'),
+('Pangoro', 'bigpanda'),
+('Golurk', 'shiningarmor'),
+('Falinks', 'phalanxtalaga');
+
+-- ======================================================
+--  5. Report
+-- ======================================================
+INSERT INTO Report (ProjectID, UserID, Status, Longitude, Latitude) VALUES
+(14, 2, 'Ongoing', 120.9842, 14.5995),
+(3, 5, 'Completed', 123.8854, 10.3157),
+(19, 1, 'Not started', 125.6012, 7.0731),
+(7, 4, 'Ghost', 120.5960, 16.4023),
+(11, 3, 'Ongoing', 121.0437, 14.6760),
+(2, 1, 'N/A', 121.2581, 13.4115),
+(18, 5, 'Not started', 124.6498, 8.4542),
+(5, 2, 'Completed', 118.7384, 9.7392),
+(12, 3, 'Ghost', 123.1814, 13.6218),
+(8, 4, 'Ongoing', 125.1245, 6.1164);
+
+-- ******************************************************
+--                   SEE SAMPLE DATA
+-- ******************************************************
+SELECT * FROM Contractor;
+SELECT * FROM Location;
+SELECT * FROM Project;
+SELECT * FROM User;
+SELECT * FROM Report;
