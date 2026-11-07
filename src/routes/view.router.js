@@ -1,6 +1,6 @@
 import fs from 'fs';
 
-import { getWhatever } from '../services/queries.js';
+import { getWhatever } from '../services/queries.service.js';
 
 const index = fs.readFileSync('./public/index.html', 'utf-8');
 

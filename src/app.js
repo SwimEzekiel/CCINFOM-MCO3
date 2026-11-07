@@ -3,8 +3,8 @@ import Fastify from 'fastify';
 
 // routes
 
-import { viewRoutes } from './routes/view.routes.js';
-import { apiRoutes } from './routes/api.routes.js';
+import { viewRoutes } from './routes/view.router.js';
+import { apiRoutes } from './routes/api.router.js';
 
 // config
 
