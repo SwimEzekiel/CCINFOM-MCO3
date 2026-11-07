@@ -1,4 +1,4 @@
-## CCINFOM-MCO3
+# CCINFOM-MCO3
 
 - ALIP, Rafael Prince Naif E. 
 - ALVAREZ, Ezekiel S.
@@ -12,20 +12,18 @@
 Installing dependencies
 
 ```bash
-pip install requirements.txt
+npm install
 ```
 
-Running the server
+Running the server - ensure that you've setup your `.env` for `MYSQL_USER`, `MYSQL_PASSWORD`, and `MYSQL_DATABASE`.
 
 ```bash
-fastapi dev
+npm run dev
 ```
-
 
 ---
 
 ## References
 
-- https://fastapi.tiangolo.com/fastapi-cli/
-- https://fastapi.tiangolo.com/advanced/custom-response/?h=FileRespon#fileresponse
-- https://hub.docker.com/_/mysql
+- https://fastify.dev/docs/latest/Guides/Getting-Started/
+- https://www.youtube.com/watch?v=Hej48pi_lOc

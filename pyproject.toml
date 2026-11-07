@@ -1,2 +1,0 @@
-[tool.fastapi]
-entrypoint = "server.main:app" # server/main -> the app object

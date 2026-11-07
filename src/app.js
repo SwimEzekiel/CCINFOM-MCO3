@@ -1,0 +1,45 @@
+import dotenv from 'dotenv';
+import Fastify from 'fastify';
+
+// routes
+
+import { viewRoutes } from './routes/view.routes.js';
+import { apiRoutes } from './routes/api.routes.js';
+
+// config
+
+dotenv.config();
+
+const envToLogger = {
+  development: {
+    transport: {
+      target: 'pino-pretty',
+      options: {
+        translateTime: 'HH:MM:ss Z',
+        ignore: 'pid,hostname',
+      },
+    },
+  },
+  production: true,
+  test: false,
+}
+const app = Fastify({
+	logger: envToLogger.development ?? true
+});
+
+// register routes
+
+app.register(viewRoutes);
+app.register(apiRoutes);
+
+// server start
+
+async function start() {
+	try {
+		await app.listen({ port: 6767 })
+	} catch (err) {
+		app.log.error(err);
+		process.exit(1);
+	}
+}
+start();
