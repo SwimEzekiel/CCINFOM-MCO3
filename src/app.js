@@ -36,7 +36,7 @@ app.register(apiRoutes);
 
 async function start() {
 	try {
-		await app.listen({ port: 6767 })
+		await app.listen({ port: process.env.PORT })
 	} catch (err) {
 		app.log.error(err);
 		process.exit(1);
