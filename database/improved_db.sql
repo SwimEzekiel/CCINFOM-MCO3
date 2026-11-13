@@ -75,6 +75,7 @@ ENGINE = InnoDB;
 -- -----------------------------------------------------
 -- Table `G13_floodproj`.`projects`
 -- -----------------------------------------------------
+# DROP TABLE `G13_floodproj`.`projects`;
 CREATE TABLE IF NOT EXISTS `G13_floodproj`.`projects` (
   `proj_no` VARCHAR(20) NOT NULL,
   `projname` VARCHAR(180) NOT NULL,
@@ -82,16 +83,16 @@ CREATE TABLE IF NOT EXISTS `G13_floodproj`.`projects` (
   `location` VARCHAR(200) NOT NULL,
   `scope` VARCHAR(500) NOT NULL,
   `apprdate` DATE NOT NULL,
-  `budget` DECIMAL(16,2) NOT NULL,
+  `budget` DECIMAL(16,2) NOT NULL CHECK (budget > 0),
   `compdate` DATE NULL DEFAULT NULL,
   `accptref` VARCHAR(60) NULL DEFAULT NULL,
   `muncode` VARCHAR(12) NOT NULL,
   `provcode` VARCHAR(12) NOT NULL,
-  `ref_projstat_projstat_code` VARCHAR(2) NOT NULL,
+  `projstat` VARCHAR(2) NOT NULL,
   PRIMARY KEY (`proj_no`),
   INDEX `fk_projects_municipalities1_idx` (`muncode` ASC) VISIBLE,
   INDEX `fk_projects_provinces1_idx` (`provcode` ASC) VISIBLE,
-  INDEX `fk_projects_ref_projstat1_idx` (`ref_projstat_projstat_code` ASC) VISIBLE,
+  INDEX `fk_projects_ref_projstat1_idx` (`projstat` ASC) VISIBLE,
   CONSTRAINT `fk_projects_municipalities1`
     FOREIGN KEY (`muncode`)
     REFERENCES `G13_floodproj`.`municipalities` (`muncode`)
@@ -103,7 +104,7 @@ CREATE TABLE IF NOT EXISTS `G13_floodproj`.`projects` (
     ON DELETE NO ACTION
     ON UPDATE NO ACTION,
   CONSTRAINT `fk_projects_ref_projstat1`
-    FOREIGN KEY (`ref_projstat_projstat_code`)
+    FOREIGN KEY (`projstat`)
     REFERENCES `G13_floodproj`.`ref_projstat` (`projstat_code`)
     ON DELETE NO ACTION
     ON UPDATE NO ACTION)
@@ -133,7 +134,7 @@ CREATE TABLE IF NOT EXISTS `G13_floodproj`.`contracts` (
   `awarddt` DATE NOT NULL,
   `startdt` DATE NOT NULL,
   `endplan` DATE NOT NULL,
-  `amount` DECIMAL(16,2) NOT NULL,
+  `amount` DECIMAL(16,2) NOT NULL CHECK (amount > 0),
   `endact` DATE NULL DEFAULT NULL,
   `siteeng` VARCHAR(120) NOT NULL,
   `constat` VARCHAR(1) NOT NULL,
@@ -155,7 +156,9 @@ CREATE TABLE IF NOT EXISTS `G13_floodproj`.`contracts` (
     FOREIGN KEY (`constat`)
     REFERENCES `G13_floodproj`.`ref_constat` (`constat_code`)
     ON DELETE NO ACTION
-    ON UPDATE NO ACTION)
+    ON UPDATE NO ACTION,
+  CONSTRAINT `date_chronology`
+	CHECK (startdt < endplan AND awarddt < startdt))
 ENGINE = InnoDB
 DEFAULT CHARACTER SET = utf8mb4
 COLLATE = utf8mb4_0900_ai_ci;
@@ -223,7 +226,7 @@ CREATE TABLE IF NOT EXISTS `G13_floodproj`.`inspections` (
   `insptype` ENUM('Routine', 'Verification') NOT NULL,
   `insp_by` VARCHAR(120) NOT NULL,
   `findings` VARCHAR(700) NOT NULL,
-  `verpct` DECIMAL(5,2) NULL DEFAULT NULL,
+  `verpct` DECIMAL(5,2) NULL DEFAULT NULL CHECK (verpct >= 0 AND verpct <= 100),
   PRIMARY KEY (`insp_no`),
   INDEX `fk_contract_inspection` (`con_no` ASC) VISIBLE,
   CONSTRAINT `fk_contract_inspection`
@@ -239,21 +242,24 @@ COLLATE = utf8mb4_0900_ai_ci;
 -- -----------------------------------------------------
 -- Table `G13_floodproj`.`progress`
 -- -----------------------------------------------------
+# DROP TABLE `G13_floodproj`.`progress`;
 CREATE TABLE IF NOT EXISTS `G13_floodproj`.`progress` (
   `con_no` VARCHAR(24) NOT NULL,
   `rpt_no` VARCHAR(20) NOT NULL,
   `periodfr` DATE NOT NULL,
   `periodto` DATE NOT NULL,
   `submitdt` DATE NOT NULL,
-  `planpct` DECIMAL(5,2) NOT NULL,
-  `actpct` DECIMAL(5,2) NOT NULL,
+  `planpct` DECIMAL(5,2) NOT NULL CHECK (planpct >= 0 AND planpct <= 100),
+  `actpct` DECIMAL(5,2) NOT NULL CHECK (actpct >= 0 AND actpct <= 100),
   `remarks` VARCHAR(500) NULL DEFAULT NULL,
   PRIMARY KEY (`con_no`, `rpt_no`),
   CONSTRAINT `fk_contract_progress`
     FOREIGN KEY (`con_no`)
     REFERENCES `G13_floodproj`.`contracts` (`con_no`)
     ON DELETE RESTRICT
-    ON UPDATE RESTRICT)
+    ON UPDATE RESTRICT,
+  CONSTRAINT `period_validity`
+	CHECK (periodfr < periodto AND periodto <= submitdt))
 ENGINE = InnoDB
 DEFAULT CHARACTER SET = utf8mb4
 COLLATE = utf8mb4_0900_ai_ci;
@@ -271,26 +277,14 @@ ENGINE = InnoDB;
 
 
 -- -----------------------------------------------------
--- Table `G13_floodproj`.`ref_access`
--- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `G13_floodproj`.`ref_access` (
-  `access_code` VARCHAR(1) NOT NULL,
-  `name` VARCHAR(45) NOT NULL,
-  `description` TEXT NOT NULL,
-  PRIMARY KEY (`access_code`))
-ENGINE = InnoDB;
-
-
--- -----------------------------------------------------
 -- Table `G13_floodproj`.`routine_insp`
 -- -----------------------------------------------------
 CREATE TABLE IF NOT EXISTS `G13_floodproj`.`routine_insp` (
   `insp_no` VARCHAR(24) NOT NULL,
   `weather` VARCHAR(1) NOT NULL,
-  `access` VARCHAR(1) NOT NULL,
+  `access` ENUM("Open", "Restricted", "Unavailable") NOT NULL,
   PRIMARY KEY (`insp_no`),
   INDEX `fk_routine_insp_ref_weather1_idx` (`weather` ASC) VISIBLE,
-  INDEX `fk_routine_insp_ref_access1_idx` (`access` ASC) VISIBLE,
   CONSTRAINT `fk_routine_insp_inspections1`
     FOREIGN KEY (`insp_no`)
     REFERENCES `G13_floodproj`.`inspections` (`insp_no`)
@@ -299,11 +293,6 @@ CREATE TABLE IF NOT EXISTS `G13_floodproj`.`routine_insp` (
   CONSTRAINT `fk_routine_insp_ref_weather1`
     FOREIGN KEY (`weather`)
     REFERENCES `G13_floodproj`.`ref_weather` (`weather_code`)
-    ON DELETE NO ACTION
-    ON UPDATE NO ACTION,
-  CONSTRAINT `fk_routine_insp_ref_access1`
-    FOREIGN KEY (`access`)
-    REFERENCES `G13_floodproj`.`ref_access` (`access_code`)
     ON DELETE NO ACTION
     ON UPDATE NO ACTION)
 ENGINE = InnoDB;
