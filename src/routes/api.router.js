@@ -13,7 +13,7 @@ export async function apiRoutes(app) {
 
   app.get('/api/projects', async (request, reply) => {
     const result = await getAllProjects()
-    console.log(result[0]);
+    // console.log(result[0]);
 
     return reply.code(200).send(result[0])
   })

@@ -22,8 +22,8 @@
 
 </head>
 
-<!-- dashboard() lets us access data from index.js -->
-<body class="min-h-screen bg-base-100" x-data="dashboard()" x-init="selectTab(tabs[0])">
+<!-- we use tabs from x-data (previously called a dashboard() func) -->
+<body class="min-h-screen bg-base-100" x-data="tabs" x-init="selectTab(tabs[0])">
 
 <!--
 TO DO:
