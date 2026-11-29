@@ -1,9 +1,3 @@
-document.addEventListener("alpine:init", () => {
-
-
-
-});
-
 function dashboard() {
 	return {
 		activeTab: 'Projects',

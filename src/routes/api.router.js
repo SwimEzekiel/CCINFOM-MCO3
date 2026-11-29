@@ -1,4 +1,4 @@
-import { getWhatever, getAllProjects, getProject, insertProject } from '../services/queries.service.js';
+import { getAllProjects, getProject, insertProject } from '../services/queries.service.js';
 import { validateProject } from '../validator/projects.validator.js';
 
 export async function apiRoutes(app) {
@@ -6,13 +6,14 @@ export async function apiRoutes(app) {
   // will add schema l8r
 
 	app.get('/api/', async (request, reply) => {
-    const result = await getWhatever()
+    const result = await getAllProjects()
 
     return reply.code(200).send(result[0])
   });
 
   app.get('/api/projects', async (request, reply) => {
     const result = await getAllProjects()
+    console.log(result[0]);
 
     return reply.code(200).send(result[0])
   })

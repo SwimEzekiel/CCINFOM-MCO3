@@ -18,18 +18,21 @@
 	<!-- daisyui  -->
 	<link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
 	<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+	<link href />
 
 </head>
 
+<!-- dashboard() lets us access data from index.js -->
 <body class="min-h-screen bg-base-100" x-data="dashboard()" x-init="selectTab(tabs[0])">
 
 <!--
 TO DO:
-	- [ ] Add navbar
+	- [X] Add navbar
 		Projects, Contracts, Contractors, Progress, Inspections,
 		Corrective actions, Report 1, Report 2, Report 3, Report 4
-	- [ ] Add per-page forms
-	- [ ] Add API requests
+	- [ ] Add per-page forms (filters)
+	- [ ] Per row CRUD
+	- [X] Add API requests
 -->
 
 <div class="drawer lg:drawer-open min-h-screen">
@@ -41,39 +44,48 @@ TO DO:
       <main class="mx-auto max-w-7xl">
         <div class="mb-6">
           <h1 class="text-3xl font-bold" x-text="activeTab"></h1>
-          <p class="mt-1 opacity-70" x-show="!tabs.find(t => t.name === activeTab)?.report">Data from the matching API route.</p>
+          <!--<p class="mt-1 opacity-70" x-show="!tabs.find(t => t.name === activeTab)?.report">Data from the matching API route.</p>-->
         </div>
         <div x-show="loading" class="py-8 text-center"><span class="loading loading-spinner loading-lg"></span><p class="mt-2">Loading…</p></div>
         <div x-show="error" x-text="error" class="alert alert-error mb-4"></div>
-        <div x-show="!loading && !error && !tabs.find(t => t.name === activeTab)?.report && items.length === 0" class="alert">No items returned.</div>
+        <div x-show="!loading && !error && !tabs.find(t => t.name === activeTab)?.report && items.length === 0" class="alert">No rows available.</div>
         <div x-show="!loading && !error && items.length > 0" class="overflow-x-auto rounded-box border border-base-300">
-          <table class="table table-zebra">
-            <thead><tr><template x-for="column in columns" :key="column"><th x-text="column"></th></template></tr></thead>
-            <tbody>
-              <template x-for="(item, index) in items" :key="item.id ?? index">
-                <tr><template x-for="column in columns" :key="column"><td x-text="displayValue(item[column])"></td></template></tr>
-              </template>
-            </tbody>
-          </table>
+
+          <!-- content -->
+          <div class="overflow-y-auto">
+
+            <table class="table table-zebra">
+
+              <!-- columns as in from index.js -->
+
+              <thead><tr><template x-for="column in columns" :key="column"><th x-text="column"></th></template></tr></thead>
+              <tbody>
+                <template x-for="(item, index) in items" :key="item.id ?? index">
+                  <tr><template x-for="column in columns" :key="column"><td x-text="displayValue(item[column])"></td></template></tr>
+                </template>
+              </tbody>
+            </table>
+
+          </div>
+
         </div>
         <div x-show="tabs.find(t => t.name === activeTab)?.report" class="alert alert-info">Report view placeholder.</div>
       </main>
     </div>
 
-
-
-    <!-- content -->
+    <!-- side bar (full) -->
     <div class="drawer-side">
       <label for="my-drawer-3" aria-label="close sidebar" class="drawer-overlay"></label>
       <aside class="menu bg-base-200 min-h-full w-72 p-4">
         <h2 class="px-2 pb-3 text-lg font-semibold">CCINFOM MCO3</h2>
+
+        <!-- loop through list of tabs and make an aref for each -->
         <template x-for="tab in tabs" :key="tab.name">
           <li>
           <a href="#"
-          	:class="{'active': activeTab === tab.name}"
-           	@click.prevent="selectTab(tab); document.getElementById('my-drawer-3').checked = false"
+          	x-bind:class="{'active': activeTab === tab.name}"
+           	x-on:click.prevent="selectTab(tab); document.getElementById('my-drawer-3').checked = false"
             x-text="tab.name">
-
             </a>
           </li>
         </template>
