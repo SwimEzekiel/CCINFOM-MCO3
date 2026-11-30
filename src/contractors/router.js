@@ -1,8 +1,8 @@
-import { getAllProjects, getProject, insertProject, updateProject, deleteProject } from '../services/queries.service.js';
+import { getAllProjects, getProject, insertProject, updateProject, deleteProject } from '../projects/service.js';
 
-import { validateProject } from '../validator/projects.validator.js';
+import { validateProject } from '../projects/validator.js';
 
-export async function apiRoutes(app) {
+export async function contractorRoutes(app) {
   // GET: list projects with filters
   app.get('/api/projects', async (request, reply) => {
     const rows = await getAllProjects(request.query);

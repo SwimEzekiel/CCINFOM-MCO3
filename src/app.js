@@ -5,7 +5,7 @@ import fastifyStatic from '@fastify/static';
 
 // routes
 
-import { apiRoutes } from './routes/api.router.js';
+import { projectRoutes } from './projects/router.js';
 
 // config
 
@@ -38,7 +38,7 @@ app.register(fastifyStatic, {
 // register routes
 
 // app.register(viewRoutes);
-app.register(apiRoutes);
+app.register(projectRoutes);
 
 // server start
 

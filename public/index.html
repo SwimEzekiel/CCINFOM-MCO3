@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html data-theme="winter">
+<html data-theme="corporate">
 
 <head>
   <meta charset="UTF-8">
@@ -72,7 +72,7 @@
           </div>
 
           <div class="grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            <template x-for="filter in activeTab.filters" :key="filter.key">
+            <template x-for="filter in activeTab.filters" x-bind:key="filter.key">
               <label class="flex flex-col gap-1">
                 <span class="text-sm font-medium" x-text="filter.label"></span>
 
@@ -82,7 +82,7 @@
                     class="select select-bordered w-full"
                     x-model="filterValues[filter.key]"
                   >
-                    <template x-for="option in (filter.options || [])" :key="optionValue(option)">
+                    <template x-for="option in (filter.options || [])" x-bind:key="optionValue(option)">
                       <option
                         :value="optionValue(option)"
                         x-text="optionLabel(option)"
