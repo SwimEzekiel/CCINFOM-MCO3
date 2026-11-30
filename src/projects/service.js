@@ -1,4 +1,4 @@
-import { projectFilters } from '../config/filters.config.js';
+import { projectFilters } from '../config/filters.js';
 import { pool } from '../db.js';
 
 // wow put queries here

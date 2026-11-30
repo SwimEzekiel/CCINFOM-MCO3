@@ -1,118 +1,93 @@
-import { projectFilters } from '../config/filters.config.js';
+import { contractorFilters } from '../config/filters.js';
 import { pool } from '../db.js';
 
-// wow put queries here
-
-export async function getAllProjects(query = {}) {
+export async function getAllContractors(query = {}) {
   const conditions = [];
   const values = [];
 
-  // loop through each entry of filters
-  for (const [param, { column, operator = '=' }] of Object.entries(projectFilters)) {
-    // skip if it's not included in the query
+  for (const [param, { column, operator = '=' }] of Object.entries(contractorFilters)) {
     if (query[param] == null || query[param] === '')
       continue;
 
-    // otherwise add it to the list of conditions
     conditions.push(`${column} ${operator} ?`);
 
-    // add the actual values to replace the placeholder ?s
     values.push(
       operator === 'LIKE' ? `%${query[param]}%` : query[param]
     );
   }
 
-  // chain WHERE clauses if present
   const where = conditions.length
     ? `WHERE ${conditions.join(' AND ')}`
     : '';
 
   const [rows] = await pool.query(`
     SELECT *
-    FROM projects
+    FROM contractors
     ${where}
-    ORDER BY apprdate DESC, proj_no ASC
+    ORDER BY regdate DESC, cont_no ASC
   `, values);
 
   return rows;
 }
 
-export async function getProject(id) {
+export async function getContractor(id) {
   const [rows] = await pool.query(
     `SELECT *
-     FROM projects
-     WHERE proj_no = ?`, [id]
+     FROM contractors
+     WHERE cont_no = ?`, [id]
   );
   return rows[0];
 }
 
-export async function insertProject(body) {
+export async function insertContractor(body) {
   const {
-    proj_no,
-    projname,
-    worktype,
-    scope,
-    full_location: { location, muncode, provcode },
-    apprdate,
-    budget,
-    projstat
+    cont_no, contname, regref, address,
+    contact, phone, regdate, muncode
   } = body;
 
   const [result] = await pool.query(`
-    INSERT INTO projects (
-      proj_no, projname, worktype, scope,
-      location, muncode, provcode,
-      apprdate, budget, projstat
+    INSERT INTO contractors (
+      cont_no, contname, regref, address,
+      contact, phone, regdate, muncode
     )
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
   `, [
-    proj_no, projname, worktype, scope,
-    location, muncode, provcode,
-    apprdate, budget, projstat
+    cont_no, contname, regref ?? null, address,
+    contact, phone ?? null, regdate, muncode
   ]);
 
   return result;
 }
 
-export async function updateProject(id, body) {
+export async function updateContractor(id, body) {
   const {
-    proj_no,
-    projname,
-    worktype,
-    scope,
-    full_location: { location, muncode, provcode },
-    apprdate,
-    budget,
-    projstat
+    contname, regref, address,
+    contact, phone, regdate, muncode
   } = body;
 
   const [result] = await pool.query(`
-    UPDATE projects
+    UPDATE contractors
     SET
-      proj_no = ?,
-      projname = ?,
-      worktype = ?,
-      scope = ?,
-      location = ?,
-      muncode = ?,
-      provcode = ?,
-      apprdate = ?,
-      budget = ?,
-      projstat = ?
-    WHERE id = ?
+      contname = ?,
+      regref = ?,
+      address = ?,
+      contact = ?,
+      phone = ?,
+      regdate = ?,
+      muncode = ?
+    WHERE cont_no = ?
   `, [
-    proj_no, projname, worktype, scope,
-    location, muncode, provcode,
-    apprdate, budget, projstat,
+    contname, regref ?? null, address,
+    contact, phone ?? null, regdate, muncode,
     id
   ]);
 
   return result;
 }
 
-export async function deleteProject(id) {
+export async function deleteContractor(id) {
   const [result] = await pool.query(
-    'DELETE FROM projects WHERE proj_no = ?',
+    'DELETE FROM contractors WHERE cont_no = ?',
     [id]
   );
 

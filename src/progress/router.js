@@ -1,0 +1,77 @@
+import { getAllProgress, getProgress, insertProgress, updateProgress, deleteProgress } from './service.js';
+
+import { validateProgress, validateProgressUpdate } from './validator.js';
+
+export async function progressRoutes(app) {
+  // GET: list progress reports with filters
+  app.get('/api/progress', async (request, reply) => {
+    const rows = await getAllProgress(request.query);
+
+    const response = {
+      header: {
+        title: 'Progress Reports',
+        description: 'Contract progress reports',
+        // composite primary key (con_no + rpt_no)
+        key: ['con_no', 'rpt_no'],
+        editable: true,
+
+        columns: Object.keys(rows[0] ?? {}).map(key => ({
+          key,
+          label: key
+        }))
+      },
+      body: rows
+    };
+
+    return reply.code(200).send(response);
+  });
+
+  // POST: create progress report
+  app.post('/api/progress', { schema: validateProgress }, async (request, reply) => {
+    await insertProgress(request.body);
+
+    return reply.code(201).send({
+      message: 'Progress report created successfully',
+      progress: request.body
+    });
+  });
+
+  // PUT: update progress report
+  app.put('/api/progress/:con_no/:rpt_no', { schema: validateProgressUpdate }, async (request, reply) => {
+    const { con_no, rpt_no } = request.params;
+
+    const existing = await getProgress(con_no, rpt_no);
+
+    if (!existing) {
+      return reply.code(404).send({
+        message: 'Progress report not found'
+      });
+    }
+
+    await updateProgress(con_no, rpt_no, request.body);
+
+    return reply.code(200).send({
+      message: 'Progress report updated successfully',
+      progress: { con_no, rpt_no, ...request.body }
+    });
+  });
+
+  // DELETE: remove progress report
+  app.delete('/api/progress/:con_no/:rpt_no', async (request, reply) => {
+    const { con_no, rpt_no } = request.params;
+
+    const existing = await getProgress(con_no, rpt_no);
+
+    if (!existing) {
+      return reply.code(404).send({
+        message: 'Progress report not found'
+      });
+    }
+
+    await deleteProgress(con_no, rpt_no);
+
+    return reply.code(200).send({
+      message: 'Progress report deleted successfully'
+    });
+  });
+}

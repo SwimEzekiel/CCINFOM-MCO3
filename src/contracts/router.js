@@ -1,0 +1,76 @@
+import { getAllContracts, getContract, insertContract, updateContract, deleteContract } from './service.js';
+
+import { validateContract, validateContractUpdate } from './validator.js';
+
+export async function contractRoutes(app) {
+  // GET: list contracts with filters
+  app.get('/api/contracts', async (request, reply) => {
+    const rows = await getAllContracts(request.query);
+
+    const response = {
+      header: {
+        title: 'Contracts',
+        description: 'Project contracts',
+        key: 'con_no',
+        editable: true,
+
+        columns: Object.keys(rows[0] ?? {}).map(key => ({
+          key,
+          label: key
+        }))
+      },
+      body: rows
+    };
+
+    return reply.code(200).send(response);
+  });
+
+  // POST: create contract
+  app.post('/api/contracts', { schema: validateContract }, async (request, reply) => {
+    await insertContract(request.body);
+
+    return reply.code(201).send({
+      message: 'Contract created successfully',
+      contract: request.body
+    });
+  });
+
+  // PUT: update contract
+  app.put('/api/contracts/:id', { schema: validateContractUpdate }, async (request, reply) => {
+    const { id } = request.params;
+
+    const existing = await getContract(id);
+
+    if (!existing) {
+      return reply.code(404).send({
+        message: 'Contract not found'
+      });
+    }
+
+    await updateContract(id, request.body);
+
+    return reply.code(200).send({
+      message: 'Contract updated successfully',
+      contract: { con_no: id, ...request.body }
+    });
+  });
+
+  // DELETE: remove contract
+  app.delete('/api/contracts/:id', async (request, reply) => {
+    const { id } = request.params;
+
+    const existing = await getContract(id);
+
+    if (!existing) {
+      return reply.code(404).send({
+        message: 'Contract not found'
+      });
+    }
+
+    await deleteContract(id);
+
+    return reply.code(200).send({
+      message: 'Contract deleted successfully'
+    });
+  });
+}

@@ -6,6 +6,11 @@ import fastifyStatic from '@fastify/static';
 // routes
 
 import { projectRoutes } from './projects/router.js';
+import { contractorRoutes } from './contractors/router.js';
+import { contractRoutes } from './contracts/router.js';
+import { progressRoutes } from './progress/router.js';
+import { routineInspRoutes } from './inspections/router.js';
+import { correctionRoutes } from './corrections/router.js';
 
 // config
 
@@ -38,7 +43,12 @@ app.register(fastifyStatic, {
 // register routes
 
 // app.register(viewRoutes);
-app.register(projectRoutes);
+await app.register(projectRoutes);
+await app.register(contractorRoutes);
+await app.register(contractRoutes);
+await app.register(progressRoutes);
+await app.register(routineInspRoutes);
+await app.register(correctionRoutes);
 
 // server start
 

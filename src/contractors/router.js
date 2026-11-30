@@ -1,21 +1,19 @@
-import { getAllProjects, getProject, insertProject, updateProject, deleteProject } from '../projects/service.js';
+import { getAllContractors, getContractor, insertContractor, updateContractor, deleteContractor } from './service.js';
 
-import { validateProject } from '../projects/validator.js';
+import { validateContractor, validateContractorUpdate } from './validator.js';
 
 export async function contractorRoutes(app) {
-  // GET: list projects with filters
-  app.get('/api/projects', async (request, reply) => {
-    const rows = await getAllProjects(request.query);
+  // GET: list contractors with filters
+  app.get('/api/contractors', async (request, reply) => {
+    const rows = await getAllContractors(request.query);
 
     const response = {
       header: {
-        title: 'Projects',
-        description: 'Infrastructure projects',
-        key: 'proj_no',
+        title: 'Contractors',
+        description: 'Registered contractors',
+        key: 'cont_no',
         editable: true,
 
-        // just get keys of first instance
-        // this is kind of janky
         columns: Object.keys(rows[0] ?? {}).map(key => ({
           key,
           label: key
@@ -27,52 +25,52 @@ export async function contractorRoutes(app) {
     return reply.code(200).send(response);
   });
 
-  // POST: create project
-  app.post('/api/projects', { schema: validateProject }, async (request, reply) => {
-    await insertProject(request.body);
+  // POST: create contractor
+  app.post('/api/contractors', { schema: validateContractor }, async (request, reply) => {
+    await insertContractor(request.body);
 
     return reply.code(201).send({
-      message: 'Project created successfully',
-      project: request.body
+      message: 'Contractor created successfully',
+      contractor: request.body
     });
   });
 
-  // PUT: update project
-  app.put('/api/projects/:id', { schema: validateProject }, async (request, reply) => {
+  // PUT: update contractor
+  app.put('/api/contractors/:id', { schema: validateContractorUpdate }, async (request, reply) => {
     const { id } = request.params;
 
-    const existing = await getProject(id);
+    const existing = await getContractor(id);
 
     if (!existing) {
       return reply.code(404).send({
-        message: 'Project not found'
+        message: 'Contractor not found'
       });
     }
 
-    await updateProject(id, request.body);
+    await updateContractor(id, request.body);
 
     return reply.code(200).send({
-      message: 'Project updated successfully',
-      project: request.body
+      message: 'Contractor updated successfully',
+      contractor: { cont_no: id, ...request.body }
     });
   });
 
-  // DELETE: remove project
-  app.delete('/api/projects/:id', async (request, reply) => {
+  // DELETE: remove contractor
+  app.delete('/api/contractors/:id', async (request, reply) => {
     const { id } = request.params;
 
-    const existing = await getProject(id);
+    const existing = await getContractor(id);
 
     if (!existing) {
       return reply.code(404).send({
-        message: 'Project not found'
+        message: 'Contractor not found'
       });
     }
 
-    await deleteProject(id);
+    await deleteContractor(id);
 
     return reply.code(200).send({
-      message: 'Project deleted successfully'
+      message: 'Contractor deleted successfully'
     });
   });
 }
