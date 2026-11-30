@@ -5,7 +5,6 @@ import fastifyStatic from '@fastify/static';
 
 // routes
 
-import { viewRoutes } from './routes/view.router.js';
 import { apiRoutes } from './routes/api.router.js';
 
 // config

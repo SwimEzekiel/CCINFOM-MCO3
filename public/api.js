@@ -17,3 +17,10 @@ export async function request(url, options = {}) {
 
   return payload;
 }
+
+export async function createProject(projectName) {
+  return request('/api/projects', {
+    method: 'POST',
+    body: JSON.stringify({ projectName })
+  });
+}

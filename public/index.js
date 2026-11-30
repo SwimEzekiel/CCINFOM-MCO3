@@ -107,6 +107,7 @@ document.addEventListener('alpine:init', () => {
     // literally just reset filters
     async resetFilters() {
       this.filterValues = {};
+      this.search = '';
       await this.loadPage();
     },
 

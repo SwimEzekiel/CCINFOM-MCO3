@@ -28,8 +28,7 @@
   	- [X] Add navbar
   		Projects, Contracts, Contractors, Progress, Inspections,
   		Corrective actions, Report 1, Report 2, Report 3, Report 4
-  	- [ ] Add per-page forms (filters)
-  	- [ ] Per row CRUD
+  	- [X] Per row CRUD
   	- [X] Add API requests
   -->
 
@@ -57,33 +56,79 @@
         <div x-show="notice" x-text="notice" class="alert alert-success mb-4"></div>
         <div x-show="error" x-text="error" class="alert alert-error mb-4"></div>
 
-        <!-- filters (described by header.filters, applied by the back-end) -->
-        <form x-show="header.filters.length" x-on:submit.prevent="loadPage()"
-          class="mb-6 grid items-end gap-4 rounded-box border border-base-300 p-4 sm:grid-cols-2 lg:grid-cols-4">
-          <template x-for="filter in header.filters" x-bind:key="filter.key">
-            <label class="flex flex-col gap-1">
-              <span class="text-sm font-medium" x-text="filter.label"></span>
 
-              <template x-if="filter.type === 'select'">
-                <select class="select w-full" x-model="filterValues[filter.key]" :required="filter.required">
-                  <template x-for="option in (filter.options || [])" x-bind:key="optionValue(option)">
-                    <option :value="optionValue(option)" x-text="optionLabel(option) || 'Any'"></option>
-                  </template>
-                </select>
-              </template>
+        <!-- filters -->
+        <form
+          x-show="activeTab?.filters?.length"
+          x-on:submit.prevent="loadPage()"
+          class="mb-6 rounded-box border border-base-300 bg-base-200/30 p-4"
+        >
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <h2 class="font-semibold">Filters</h2>
 
-              <template x-if="filter.type !== 'select'">
-                <input class="input w-full" :type="filter.type || 'text'" :min="filter.min" :max="filter.max"
-                  x-model="filterValues[filter.key]" :required="filter.required">
-              </template>
-            </label>
-          </template>
+            <span class="badge badge-outline" x-show="activeFilterCount">
+              <span x-text="activeFilterCount"></span> active
+            </span>
+          </div>
 
-          <div class="flex gap-2">
-            <button type="submit" class="btn btn-primary">Apply filters</button>
-            <button type="button" class="btn" x-on:click="resetFilters()">Clear</button>
+          <div class="grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <template x-for="filter in activeTab.filters" :key="filter.key">
+              <label class="flex flex-col gap-1">
+                <span class="text-sm font-medium" x-text="filter.label"></span>
+
+                <!-- Select -->
+                <template x-if="filter.type === 'select'">
+                  <select
+                    class="select select-bordered w-full"
+                    x-model="filterValues[filter.key]"
+                  >
+                    <template x-for="option in (filter.options || [])" :key="optionValue(option)">
+                      <option
+                        :value="optionValue(option)"
+                        x-text="optionLabel(option)"
+                      ></option>
+                    </template>
+                  </select>
+                </template>
+
+                <!-- Other input types -->
+                <template x-if="filter.type !== 'select'">
+                  <input
+                    class="input input-bordered w-full"
+                    :type="filter.type || 'text'"
+                    :min="filter.min"
+                    :max="filter.max"
+                    :step="filter.step"
+                    :placeholder="filter.placeholder || ''"
+                    x-model="filterValues[filter.key]"
+                  >
+                </template>
+              </label>
+            </template>
+          </div>
+
+          <!-- actions -->
+          <div class="mt-4 flex flex-wrap justify-end gap-2">
+            <button
+              type="button"
+              class="btn btn-ghost"
+              x-on:click="resetFilters()"
+            >
+              <i class="bi bi-arrow-counterclockwise"></i>
+              Clear
+            </button>
+
+            <button
+              type="submit"
+              class="btn btn-primary"
+              :disabled="loading"
+            >
+              <i class="bi bi-funnel"></i>
+              Apply filters
+            </button>
           </div>
         </form>
+
 
         <!-- loading -->
         <div x-show="loading" class="py-8 text-center">
@@ -97,7 +142,7 @@
         <!-- table -->
         <div x-show="!loading && items.length > 0" x-data="{ view: 'cards' }">
           <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <input type="search" class="input w-full max-w-xs" placeholder="Search rows" aria-label="Search rows" x-model="search">
+            <input type="search" class="input w-full max-w-xs" placeholder="Search" aria-label="Search" x-model="search">
 
             <!-- switch between card and table layouts -->
             <div class="join" role="group" aria-label="Layout">
