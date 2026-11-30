@@ -1,96 +1,209 @@
 <!DOCTYPE html>
+<html data-theme="aqua">
 
-<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CCINFOM MCO3</title>
 
-<head data-theme="aqua">
-	<meta charset="UTF-8">
-	<meta name="">
-	<title>
-		CCINFOM MCO3
-	</title>
+  <!-- alpinejs -->
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 
-	<!-- alpinejs -->
-	<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <!-- app logic -->
+  <script src="index.js"></script>
 
-	<!-- other stuff -->
-	<script src="index.js"></script>
-
-	<!-- daisyui  -->
-	<link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
-	<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-	<link href />
-
+  <!-- daisyui -->
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 </head>
 
-<!-- we use tabs from x-data (previously called a dashboard() func) -->
-<body class="min-h-screen bg-base-100" x-data="tabs" x-init="selectTab(tabs[0])">
+<!-- monitoringApp (index.js) loads the first tab itself in init() -->
+<body class="min-h-screen bg-base-100" x-data="monitoringApp">
 
-<!--
-TO DO:
-	- [X] Add navbar
-		Projects, Contracts, Contractors, Progress, Inspections,
-		Corrective actions, Report 1, Report 2, Report 3, Report 4
-	- [ ] Add per-page forms (filters)
-	- [ ] Per row CRUD
-	- [X] Add API requests
--->
+  <!--
+  TO DO:
+  	- [X] Add navbar
+  		Projects, Contracts, Contractors, Progress, Inspections,
+  		Corrective actions, Report 1, Report 2, Report 3, Report 4
+  	- [ ] Add per-page forms (filters)
+  	- [ ] Per row CRUD
+  	- [X] Add API requests
+  -->
 
-<div class="drawer lg:drawer-open min-h-screen">
+  <div class="drawer lg:drawer-open min-h-screen">
     <input id="my-drawer-3" type="checkbox" class="drawer-toggle" />
 
-    <!-- side bar -->
+    <!-- page content -->
     <div class="drawer-content p-4 md:p-8">
-      <label for="my-drawer-3" class="btn btn-outline drawer-button mb-5 lg:hidden">Open Sidebar</label>
+      <label for="my-drawer-3" class="btn btn-outline drawer-button mb-5 lg:hidden">Open sidebar</label>
+
       <main class="mx-auto max-w-7xl">
-        <div class="mb-6">
-          <h1 class="text-3xl font-bold" x-text="activeTab"></h1>
-          <!--<p class="mt-1 opacity-70" x-show="!tabs.find(t => t.name === activeTab)?.report">Data from the matching API route.</p>-->
+
+        <!-- title -->
+        <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h1 class="text-3xl font-bold" x-text="header.title || activeTab?.name"></h1>
+            <p class="mt-1 opacity-70" x-show="header.description" x-text="header.description"></p>
+          </div>
+          <button type="button" class="btn btn-primary" x-show="header.editable" x-on:click="openForm('create')">
+            New record
+          </button>
         </div>
-        <div x-show="loading" class="py-8 text-center"><span class="loading loading-spinner loading-lg"></span><p class="mt-2">Loading…</p></div>
+
+        <!-- status -->
+        <div x-show="notice" x-text="notice" class="alert alert-success mb-4"></div>
         <div x-show="error" x-text="error" class="alert alert-error mb-4"></div>
-        <div x-show="!loading && !error && !tabs.find(t => t.name === activeTab)?.report && items.length === 0" class="alert">No rows available.</div>
-        <div x-show="!loading && !error && items.length > 0" class="overflow-x-auto rounded-box border border-base-300">
 
-          <!-- content -->
-          <div class="overflow-y-auto">
+        <!-- filters (described by header.filters, applied by the back-end) -->
+        <form x-show="header.filters.length" x-on:submit.prevent="loadPage()"
+          class="mb-6 grid items-end gap-4 rounded-box border border-base-300 p-4 sm:grid-cols-2 lg:grid-cols-4">
+          <template x-for="filter in header.filters" :key="filter.key">
+            <label class="flex flex-col gap-1">
+              <span class="text-sm font-medium" x-text="filter.label"></span>
 
+              <template x-if="filter.type === 'select'">
+                <select class="select w-full" x-model="filterValues[filter.key]" :required="filter.required">
+                  <template x-for="option in (filter.options || [])" :key="optionValue(option)">
+                    <option :value="optionValue(option)" x-text="optionLabel(option) || 'Any'"></option>
+                  </template>
+                </select>
+              </template>
+
+              <template x-if="filter.type !== 'select'">
+                <input class="input w-full" :type="filter.type || 'text'" :min="filter.min" :max="filter.max"
+                  x-model="filterValues[filter.key]" :required="filter.required">
+              </template>
+            </label>
+          </template>
+
+          <div class="flex gap-2">
+            <button type="submit" class="btn btn-primary">Apply filters</button>
+            <button type="button" class="btn" x-on:click="resetFilters()">Clear</button>
+          </div>
+        </form>
+
+        <!-- loading -->
+        <div x-show="loading" class="py-8 text-center">
+          <span class="loading loading-spinner loading-lg"></span>
+          <p class="mt-2">Loading…</p>
+        </div>
+
+        <!-- empty -->
+        <div x-show="!loading && !error && items.length === 0" class="alert">No rows to show.</div>
+
+        <!-- table -->
+        <div x-show="!loading && items.length > 0">
+          <input type="search" class="input mb-4 w-full max-w-xs" placeholder="Search rows" x-model="search">
+
+          <div class="overflow-x-auto rounded-box border border-base-300">
             <table class="table table-zebra">
+              <thead>
+                <tr>
+                  <template x-for="column in header.columns" :key="column.key">
+                    <th x-text="column.label"></th>
+                  </template>
+                  <th x-show="header.editable">Actions</th>
+                </tr>
+              </thead>
 
-              <!-- columns as in from index.js -->
-
-              <thead><tr><template x-for="column in columns" :key="column"><th x-text="column"></th></template></tr></thead>
               <tbody>
-                <template x-for="(item, index) in items" :key="item.id ?? index">
-                  <tr><template x-for="column in columns" :key="column"><td x-text="displayValue(item[column])"></td></template></tr>
+                <template x-for="(item, index) in filteredItems" :key="item[header.key] ?? item.id ?? index">
+                  <tr>
+                    <template x-for="column in header.columns" :key="column.key">
+                      <td x-text="displayValue(item[column.key])"></td>
+                    </template>
+                    <td x-show="header.editable" class="whitespace-nowrap">
+                      <button type="button" class="btn btn-ghost btn-xs" x-on:click="openForm('view', item)">View</button>
+                      <button type="button" class="btn btn-ghost btn-xs" x-on:click="openForm('edit', item)">Edit</button>
+                      <button type="button" class="btn btn-ghost btn-xs text-error" x-on:click="deleteItem(item)">Delete</button>
+                    </td>
+                  </tr>
                 </template>
               </tbody>
             </table>
-
           </div>
 
+          <p class="mt-3 text-sm opacity-70" x-show="search && filteredItems.length === 0">No rows match your search.</p>
         </div>
-        <div x-show="tabs.find(t => t.name === activeTab)?.report" class="alert alert-info">Report view placeholder.</div>
+
       </main>
     </div>
 
-    <!-- side bar (full) -->
+    <!-- sidebar -->
     <div class="drawer-side">
-      <label for="my-drawer-3" aria-label="close sidebar" class="drawer-overlay"></label>
-      <aside class="menu bg-base-200 min-h-full w-72 p-4">
+      <label for="my-drawer-3" aria-label="Close sidebar" class="drawer-overlay"></label>
+
+      <aside class="bg-base-200 min-h-full w-72 p-4">
         <h2 class="px-2 pb-3 text-lg font-semibold">CCINFOM MCO3</h2>
 
-        <!-- loop through list of tabs and make an aref for each -->
-        <template x-for="tab in tabs" :key="tab.name">
-          <li>
-          <a href="#"
-          	x-bind:class="{'active': activeTab === tab.name}"
-           	x-on:click.prevent="selectTab(tab); document.getElementById('my-drawer-3').checked = false"
-            x-text="tab.name">
-            </a>
-          </li>
-        </template>
+        <ul class="menu w-full">
+          <template x-for="tab in tabs" :key="tab.route">
+            <li>
+              <a href="#"
+                x-bind:class="{ 'menu-active': activeTab === tab }"
+                x-on:click.prevent="selectTab(tab); document.getElementById('my-drawer-3').checked = false"
+                x-text="tab.name"></a>
+            </li>
+          </template>
+        </ul>
       </aside>
     </div>
+  </div>
+
+  <!-- create / view / edit dialog (fields come from header.columns) -->
+  <div class="modal" role="dialog" aria-modal="true" x-bind:class="{ 'modal-open': modalOpen }">
+    <form class="modal-box w-11/12 max-w-2xl" x-on:submit.prevent="saveForm()">
+      <h3 class="mb-4 text-lg font-bold"
+        x-text="{ create: 'New record', edit: 'Edit record', view: 'Record details' }[modalMode]"></h3>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <template x-for="field in formFields" :key="field.key">
+          <label class="flex flex-col gap-1" x-show="fieldVisible(field)"
+            x-bind:class="{ 'sm:col-span-2': field.type === 'textarea' }">
+            <span class="text-sm font-medium">
+              <span x-text="field.label"></span>
+              <span class="text-error" x-show="field.required && modalMode !== 'view'">*</span>
+            </span>
+
+            <template x-if="field.type === 'select'">
+              <select class="select w-full" x-model="form[field.key]"
+                :disabled="modalMode === 'view'" :required="field.required && fieldVisible(field)">
+                <option value="">Select…</option>
+                <template x-for="option in (field.options || [])" :key="optionValue(option)">
+                  <option :value="optionValue(option)" x-text="optionLabel(option)"></option>
+                </template>
+              </select>
+            </template>
+
+            <template x-if="field.type === 'textarea'">
+              <textarea class="textarea w-full" rows="3" x-model="form[field.key]"
+                :disabled="modalMode === 'view'" :required="field.required && fieldVisible(field)"></textarea>
+            </template>
+
+            <template x-if="field.type !== 'select' && field.type !== 'textarea'">
+              <input class="input w-full" :type="field.type || 'text'" :min="field.min" :max="field.max"
+                step="any" x-model="form[field.key]"
+                :disabled="modalMode === 'view'" :required="field.required && fieldVisible(field)">
+            </template>
+
+            <span class="text-sm text-error" x-show="formErrors[field.key]" x-text="formErrors[field.key]"></span>
+          </label>
+        </template>
+      </div>
+
+      <div x-show="error" x-text="error" class="alert alert-error mt-4"></div>
+
+      <div class="modal-action">
+        <button type="button" class="btn" x-on:click="closeModal()"
+          x-text="modalMode === 'view' ? 'Close' : 'Cancel'"></button>
+        <button type="submit" class="btn btn-primary" x-show="modalMode !== 'view'" :disabled="saving">
+          <span class="loading loading-spinner loading-sm" x-show="saving"></span>
+          Save changes
+        </button>
+      </div>
+    </form>
+
+    <div class="modal-backdrop" x-on:click="closeModal()"></div>
   </div>
 
 </body>
