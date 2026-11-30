@@ -181,7 +181,7 @@ export async function deleteVisit(insp_no) {
     await connection.beginTransaction()
 
     const [visitRows] = await connection.query(`
-      SELECT insp_no, insp_type
+      SELECT insp_no, insptype
       FROM inspections
       WHERE insp_no = ?`, [insp_no])
 
@@ -379,7 +379,7 @@ export async function createIssueUnderRoutine({
       WHERE insp_no = ?`, [insp_no])
 
     if (visitRows.length === 0) {
-      throw new Error('Visit ${insp_no} not found')
+      throw new Error(`Visit ${insp_no} not found`)
     }
 
     if (visitRows[0].insptype !== 'Routine') {
