@@ -48,20 +48,20 @@ export async function apiRoutes(app) {
       return reply.code(404).send({
         error: `project with id num ${idNum} not found`
       })
-    };
-    return reply.code(200).send(result[0]);
+    }
+    return reply.code(200).send(result[0])
 
-  });
+  })
 
-  app.post('/api/projects', { schema: validateProject }, async (request, reply) => {
-    const { projectName } = request.body;
+  app.post('/api/projects', { schema: validateProject } , async (request, reply) => {
+    const { projectName }  = request.body
 
-    await insertProject(projectName);
+    await insertProject(projectName)
 
     return reply.code(201).send({
       message: "WOW amazing"
-    });
-  });
+    })
+  })
 
   // add separate schema later
   app.put('/api/projects/:id', async (request, reply) => {
@@ -70,9 +70,8 @@ export async function apiRoutes(app) {
 
     return reply.code(200).send({
       message: "updated!"
-    });
-
-  });
+    })
+  })
 }
 
 /****************
