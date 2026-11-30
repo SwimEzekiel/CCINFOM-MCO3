@@ -8,14 +8,17 @@ export const EMPTY_HEADER = {
 };
 
 export const TABS = [
+  // resources
   { name: 'Projects', route: '/api/projects' },
   { name: 'Contracts', route: '/api/contracts' },
   { name: 'Contractors', route: '/api/contractors' },
   { name: 'Progress', route: '/api/progress' },
   { name: 'Inspections', route: '/api/inspections' },
   { name: 'Corrective actions', route: '/api/corrective-actions' },
-  { name: 'Report 1', route: '/api/reports/1' },
-  { name: 'Report 2', route: '/api/reports/2' },
-  { name: 'Report 3', route: '/api/reports/3' },
-  { name: 'Report 4', route: '/api/reports/4' }
+
+  // reports
+  { name: 'Project & Contract Admin', route: '/api/reports/1' },
+  { name: 'Contractor Registration & Awards', route: '/api/reports/2' },
+  { name: 'Progress Comparison', route: '/api/reports/3' },
+  { name: 'Inspections & Corrections', route: '/api/reports/4' }
 ];

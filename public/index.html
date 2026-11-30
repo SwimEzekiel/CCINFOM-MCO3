@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html data-theme="bumblebee">
+<html data-theme="winter">
 
 <head>
   <meta charset="UTF-8">
@@ -207,11 +207,28 @@
       <aside class="bg-base-200 min-h-full w-72 p-4">
         <h2 class="px-2 pb-3 text-lg font-semibold">CCINFOM MCO3</h2>
 
+        <!-- resource navigation -->
+        <span class="pointer-events-none select-none text-xs font-semibold uppercase tracking-wider opacity-60">Resources</span>
         <ul class="menu w-full">
-          <template x-for="tab in tabs" x-bind:key="tab.route">
+          <template x-for="tab in tabs.filter(tab => !tab.route.startsWith('/api/reports/'))" x-bind:key="tab.route">
             <li>
               <a href="#"
-                x-bind:class="{ 'menu-active': activeTab === tab }"
+                x-bind:class="{ 'menu-active bg-primary text-primary-content': activeTab === tab }"
+                x-on:click.prevent="selectTab(tab); document.getElementById('my-drawer-3').checked = false"
+                x-text="tab.name"></a>
+            </li>
+          </template>
+        </ul>
+
+
+        <span class="pointer-events-none select-none text-xs font-semibold uppercase tracking-wider opacity-60">Reports</span>
+
+        <!-- report navigation -->
+        <ul class="menu w-full">
+          <template x-for="tab in tabs.filter(tab => tab.route.startsWith('/api/reports/'))" x-bind:key="tab.route">
+            <li>
+              <a href="#"
+                x-bind:class="{ 'menu-active bg-primary text-primary-content': activeTab === tab }"
                 x-on:click.prevent="selectTab(tab); document.getElementById('my-drawer-3').checked = false"
                 x-text="tab.name"></a>
             </li>
