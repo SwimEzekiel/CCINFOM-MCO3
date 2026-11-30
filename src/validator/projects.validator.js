@@ -15,9 +15,9 @@ export const validateProject = {
   }
 }
 
-/****************
- *   PROJECTS   *
- ****************/
+/***************
+ *   UPDATED   *
+ ***************/
 const types = ["Drainage", "Riverbank", "Dike", "Dredging"]
 const pStats = ["Approved", "Ongoing", "Suspended", "Completed", "Cancelled"]
 export const validProject = {

@@ -3,6 +3,7 @@ import { getWhatever, getAllProjects, getProject, insertProject,
   addContract, readContracts, readContract, correctContract, cleanContracts,
 } from '../services/queries.service.js';
 import { validateProject, validProject } from '../validator/projects.validator.js';
+import { validContract } from '../validator/contracts.validator.js'
 
 export async function apiRoutes(app) {
 
@@ -78,8 +79,6 @@ export async function apiRoutes(app) {
  *   PROJECTS   *
  ****************/
 export async function projRoutes(app){
-  // add schema
-
   // CREATE a project
   app.post('/api/projects/:proj_no', { schema: validProject},  async (request, reply) => {
     const proj_no = request.params.proj_no
@@ -132,3 +131,82 @@ export async function projRoutes(app){
 /*****************
  *   CONTRACTS   *
  *****************/
+export async function contractRoutes(app){
+  // CREATE a contract
+  app.post('/api/contracts/:con_no', { schema: validContract },  async (request, reply) => {
+    const con_no = request.params.con_no
+    const {
+      proj_no, cont_no, awarddt, startdt, endplan, amount, endact, siteeng, constat
+    } = request.body
+
+    await addContract(con_no, proj_no, cont_no, awarddt, startdt, endplan, amount, endact, siteeng, constat)
+      
+    return reply.code(201).send({
+      message: "Contract added!"
+    })
+  })
+
+  // READ all contracts
+  app.get('/api/contracts', async (request, reply) => {
+    const result = await readContracts()
+    
+    const response = {
+        header: {
+          title: 'Contracts',
+          description: 'Specific contracts under each project',
+          key: 'con_no',
+          editable: true,
+          columns: Object.keys(rows[0]).map(key => ({
+            key,
+            label: key
+          })),
+          filters: []
+        },
+        body: rows
+    }
+
+    return reply.code(200).send(response)
+  })
+  // READ a contract
+  app.get('api/projects/:con_no', async (request, reply) => {
+    const { con_no } = request.params.con_no
+    const result = await readContract(con_no)
+
+    const response = {
+        header: {
+          title: 'Contracts',
+          description: 'Specific contracts under each project',
+          key: 'con_no',
+          editable: true,
+          columns: Object.keys(rows[0]).map(key => ({
+            key,
+            label: key
+          })),
+          filters: []
+        },
+        body: rows
+    }
+
+    return reply.code(200).send(response)
+  })
+
+  // UPDATE a contract
+  app.put('/api/contracts/:con_no', async (request, reply) => {
+    const { con_no } = request.params.con_no
+    const { constat, compdate } = request.body
+
+    await correctContract(con_no, constat, compdate)
+
+    return reply.code(200).send({
+      message: "Contract corrected!"
+    })
+  })
+
+  // DELETE erroneous contracts
+  app.delete('/api/contracts', async (request, reply) => {
+    await cleanContracts()
+    return reply.code(200).send({
+      message: "Erroneous contracts deleted!"
+    })
+  })
+}
