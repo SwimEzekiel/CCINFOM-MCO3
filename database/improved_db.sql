@@ -282,7 +282,7 @@ ENGINE = InnoDB;
 CREATE TABLE IF NOT EXISTS `G13_floodproj`.`routine_insp` (
   `insp_no` VARCHAR(24) NOT NULL,
   `weather` VARCHAR(1) NOT NULL,
-  `access` ENUM("Open", "Restricted", "Unavailable") NOT NULL,
+  `projstat_code` ENUM("Open", "Restricted", "Unavailable") NOT NULL,
   PRIMARY KEY (`insp_no`),
   INDEX `fk_routine_insp_ref_weather1_idx` (`weather` ASC) VISIBLE,
   CONSTRAINT `fk_routine_insp_inspections1`
