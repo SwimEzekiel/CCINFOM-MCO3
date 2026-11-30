@@ -1,5 +1,7 @@
-import dotenv from 'dotenv';
+import dotenv from 'dotenv';``
+import path from 'path';
 import Fastify from 'fastify';
+import fastifyStatic from '@fastify/static';
 
 // routes
 
@@ -27,16 +29,23 @@ const app = Fastify({
 	logger: envToLogger.development ?? true
 });
 
+// register static
+
+app.register(fastifyStatic, {
+  root: path.join(import.meta.dirname, '..', 'public'),
+  prefix: '/'
+});
+
 // register routes
 
-app.register(viewRoutes);
+// app.register(viewRoutes);
 app.register(apiRoutes);
 
 // server start
 
 async function start() {
 	try {
-		await app.listen({ port: process.env.PORT })
+    await app.listen({ port: process.env.PORT });
 	} catch (err) {
 		app.log.error(err);
 		process.exit(1);

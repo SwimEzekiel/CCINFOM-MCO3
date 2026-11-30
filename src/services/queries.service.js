@@ -8,7 +8,9 @@ import { pool } from '../db.js';
 
 // temp queries
 export async function getAllProjects() {
-	return await pool.query("SELECT * FROM projects");
+  // index 2 of the return is the metadata
+  const [rows] = await pool.query("SELECT * FROM projects");
+  return rows;
 }
 
 export async function getProject(id) {

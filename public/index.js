@@ -1,30 +1,26 @@
+import Alpine from 'https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/module.esm.min.js';
+
+import { EMPTY_HEADER, TABS } from './config.js';
+import { request } from './api.js';
+import { optionValue, optionLabel, displayValue, money } from './helpers.js';
+
+window.Alpine = Alpine;
+
 document.addEventListener('alpine:init', () => {
-  const EMPTY_HEADER = { title: '', description: '', key: '', editable: false, columns: [], filters: [] };
 
   Alpine.data('monitoringApp', () => ({
-    tabs: [
-      { name: 'Projects', route: '/api/projects' },
-      { name: 'Contracts', route: '/api/contracts' },
-      { name: 'Contractors', route: '/api/contractors' },
-      { name: 'Progress', route: '/api/progress' },
-      { name: 'Inspections', route: '/api/inspections' },
-      { name: 'Corrective actions', route: '/api/corrective-actions' },
-      { name: 'Report 1', route: '/api/reports/1' },
-      { name: 'Report 2', route: '/api/reports/2' },
-      { name: 'Report 3', route: '/api/reports/3' },
-      { name: 'Report 4', route: '/api/reports/4' }
-    ],
+
+    // state
+    tabs: TABS,
 
     activeTab: null,
     header: { ...EMPTY_HEADER },
     items: [],
     filterValues: {},
-
     search: '',
 
     loading: false,
     saving: false,
-
     error: '',
     notice: '',
 
@@ -33,6 +29,11 @@ document.addEventListener('alpine:init', () => {
 
     form: {},
     formErrors: {},
+
+    optionValue,
+    optionLabel,
+    displayValue,
+    money,
 
     // set initial tab to /projects
     async init() {
@@ -52,31 +53,11 @@ document.addEventListener('alpine:init', () => {
       const searchTerm = this.search.toLowerCase();
 
       return this.items.filter((row) => {
+        // filter by search term
         return Object.values(row || {}).some((value) => {
           return this.displayValue(value).toLowerCase().includes(searchTerm);
         });
       });
-    },
-
-    // get the response
-    async request(url, options = {}) {
-      const headers = { Accept: 'application/json' };
-
-      if (options.body) {
-        headers['Content-Type'] = 'application/json';
-      }
-
-      const response = await fetch(url, { ...options, headers });
-      const payload = await response.json().catch(() => ({}));
-
-      if (!response.ok) {
-        const error = new Error(payload.error || `Request failed (${response.status} ${response.statusText})`);
-
-        error.fieldErrors = payload.errors || {};
-        throw error;
-      }
-
-      return payload;
     },
 
     // set the tab
@@ -110,7 +91,7 @@ document.addEventListener('alpine:init', () => {
 
         // make query string and then await request
         const queryString = params.size ? '?' + params.toString() : '';
-        const payload = await this.request(this.activeTab.route + queryString);
+        const payload = await request(this.activeTab.route + queryString);
 
         // set header and items
         this.header = { ...EMPTY_HEADER, ...payload.header };
@@ -161,7 +142,7 @@ document.addEventListener('alpine:init', () => {
       });
 
       try {
-        await this.request(this.activeTab.route, { method, body: JSON.stringify(body) });
+        await request(this.activeTab.route, { method, body: JSON.stringify(body) });
 
         this.modalOpen = false;
         this.notice = this.modalMode === 'create' ? 'Record created.' : 'Record updated.';
@@ -190,7 +171,7 @@ document.addEventListener('alpine:init', () => {
       this.loading = true;
 
       try {
-        await this.request(`${this.activeTab.route}/${encodeURIComponent(recordId)}`, { method: 'DELETE' });
+        await request(`${this.activeTab.route}/${encodeURIComponent(recordId)}`, { method: 'DELETE' });
 
         this.notice = 'Record deleted.';
         await this.loadPage();
@@ -232,6 +213,12 @@ document.addEventListener('alpine:init', () => {
       return String(value);
     },
 
+    // text shown in a table cell (formats money columns, otherwise plain text)
+    cellText(item, column) {
+      const value = item?.[column.key];
+      return column.type === 'money' ? this.money(value) : this.displayValue(value);
+    },
+
     money(value) {
       if (value === null || value === undefined || value === '') {
         return '';
@@ -241,3 +228,5 @@ document.addEventListener('alpine:init', () => {
     }
   }));
 });
+
+Alpine.start();
