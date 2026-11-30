@@ -1,16 +1,16 @@
-import { getAllRoutineInsp, getRoutineInsp, insertRoutineInsp, updateRoutineInsp, deleteRoutineInsp } from './service.js';
+import { getAllInspections, getInspection, insertInspection, updateInspection, deleteInspection } from './service.js';
 
-import { validateRoutineInsp, validateRoutineInspUpdate } from './validator.js';
+import { validateInspection, validateInspectionUpdate } from './validator.js';
 
-export async function routineInspRoutes(app) {
-  // GET: list routine inspections with filters
+export async function inspectionRoutes(app) {
+  // GET: list inspections with filters
   app.get('/api/inspections', async (request, reply) => {
-    const rows = await getAllRoutineInsp(request.query);
+    const rows = await getAllInspections(request.query);
 
     const response = {
       header: {
-        title: 'Routine Inspections',
-        description: 'Routine inspection details',
+        title: 'Inspections',
+        description: 'Site inspections',
         key: 'insp_no',
         editable: true,
 
@@ -25,52 +25,52 @@ export async function routineInspRoutes(app) {
     return reply.code(200).send(response);
   });
 
-  // POST: create routine inspection (insp_no must already exist in inspections)
-  app.post('/api/inspections', { schema: validateRoutineInsp }, async (request, reply) => {
-    await insertRoutineInsp(request.body);
+  // POST: create inspection
+  app.post('/api/inspections', { schema: validateInspection }, async (request, reply) => {
+    await insertInspection(request.body);
 
     return reply.code(201).send({
-      message: 'Routine inspection created successfully',
-      routineInsp: request.body
+      message: 'Inspection created successfully',
+      inspection: request.body
     });
   });
 
-  // PUT: update routine inspection
-  app.put('/api/inspections/:id', { schema: validateRoutineInspUpdate }, async (request, reply) => {
+  // PUT: update inspection
+  app.put('/api/inspections/:id', { schema: validateInspectionUpdate }, async (request, reply) => {
     const { id } = request.params;
 
-    const existing = await getRoutineInsp(id);
+    const existing = await getInspection(id);
 
     if (!existing) {
       return reply.code(404).send({
-        message: 'Routine inspection not found'
+        message: 'Inspection not found'
       });
     }
 
-    await updateRoutineInsp(id, request.body);
+    await updateInspection(id, request.body);
 
     return reply.code(200).send({
-      message: 'Routine inspection updated successfully',
-      routineInsp: { insp_no: id, ...request.body }
+      message: 'Inspection updated successfully',
+      inspection: { insp_no: id, ...request.body }
     });
   });
 
-  // DELETE: remove routine inspection
-  app.delete('/api/routine-insp/:id', async (request, reply) => {
+  // DELETE: remove inspection
+  app.delete('/api/inspections/:id', async (request, reply) => {
     const { id } = request.params;
 
-    const existing = await getRoutineInsp(id);
+    const existing = await getInspection(id);
 
     if (!existing) {
       return reply.code(404).send({
-        message: 'Routine inspection not found'
+        message: 'Inspection not found'
       });
     }
 
-    await deleteRoutineInsp(id);
+    await deleteInspection(id);
 
     return reply.code(200).send({
-      message: 'Routine inspection deleted successfully'
+      message: 'Inspection deleted successfully'
     });
   });
 }

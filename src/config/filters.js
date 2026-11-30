@@ -69,10 +69,17 @@ export const progressFilters = {
   actpct_max:   { column: 'actpct', operator: '<=' }
 };
 
-export const routineInspFilters = {
-  insp_no: { column: 'insp_no' },
-  weather: { column: 'weather' },
-  access:  { column: 'access' }
+export const inspectionFilters = {
+  insp_no:  { column: 'insp_no' },
+  con_no:   { column: 'con_no' },
+  insptype: { column: 'insptype' },
+  insp_by:  { column: 'insp_by', operator: 'LIKE' },
+  findings: { column: 'findings', operator: 'LIKE' },
+
+  inspdate_min: { column: 'inspdate', operator: '>=' },
+  inspdate_max: { column: 'inspdate', operator: '<=' },
+  verpct_min:   { column: 'verpct', operator: '>=' },
+  verpct_max:   { column: 'verpct', operator: '<=' }
 };
 
 export const correctionFilters = {
