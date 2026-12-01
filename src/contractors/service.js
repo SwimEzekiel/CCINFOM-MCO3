@@ -20,12 +20,29 @@ export async function getAllContractors(query = {}) {
     ? `WHERE ${conditions.join(' AND ')}`
     : '';
 
-  //change the SELECT statement
   const [rows] = await pool.query(`
-    SELECT *
-    FROM contractors
+    SELECT
+      ctr.cont_no AS contractor_no,
+      ctr.contname AS contractor,
+      ctr.regref AS registration_reference,
+      ctr.address,
+      ctr.contact,
+      ctr.phone,
+      DATE_FORMAT(ctr.regdate, '%b %e, %Y') AS registration_date,
+      m.muncode AS municipality_code,
+      m.mun_name AS municipality
+
+    FROM contractors ctr
+
+    JOIN municipalities m
+      ON ctr.muncode = m.muncode
+
     ${where}
-    ORDER BY contname DESC, regdate DESC, cont_no ASC
+
+    ORDER BY
+      ctr.contname ASC,
+      ctr.regdate DESC,
+      ctr.cont_no ASC
   `, values);
 
   return rows;

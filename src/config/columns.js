@@ -108,8 +108,8 @@ export const awardReportColumns = [
 // Report 2
 
 export const contractorAwardColumns = [
-  { key: 'Contractor_Reference',   label: 'Contractor Reference' },
   { key: 'Current_Name',           label: 'Contractor Name' },
+  { key: 'Contractor_Reference',   label: 'Contractor Reference' },
   { key: 'Current_Municipality',   label: 'Municipality' },
   { key: 'Contract_Count',         label: 'Contract Count',             type: 'integer' },
   { key: 'Distinct_Project_Count', label: 'Distinct Project Count',     type: 'integer' },
