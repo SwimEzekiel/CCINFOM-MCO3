@@ -59,7 +59,7 @@
 
         <!-- filters -->
         <form
-          x-show="activeTab?.filters?.length"
+          x-show="header.filters.length"
           x-on:submit.prevent="loadPage()"
           class="mb-6 rounded-box border border-base-300 bg-base-200/30 p-4"
         >
@@ -72,7 +72,7 @@
           </div>
 
           <div class="grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            <template x-for="filter in activeTab.filters" x-bind:key="filter.key">
+            <template x-for="filter in header.filters" x-bind:key="filter.key">
               <label class="flex flex-col gap-1">
                 <span class="text-sm font-medium" x-text="filter.label"></span>
 
@@ -82,7 +82,8 @@
                     class="select select-bordered w-full"
                     x-model="filterValues[filter.key]"
                   >
-                    <template x-for="option in (filter.options || [])" x-bind:key="optionValue(option)">
+                    <option value="">All</option>
+                    <template x-for="option in optionsFor(filter)" x-bind:key="optionValue(option)">
                       <option
                         :value="optionValue(option)"
                         x-text="optionLabel(option)"
@@ -283,7 +284,7 @@
     </div>
   </div>
 
-  <!-- create / view / edit dialog (fields come from header.columns) -->
+  <!-- create / view / edit dialog (fields come from header.fields) -->
   <div class="modal" role="dialog" aria-modal="true" x-bind:class="{ 'modal-open': modalOpen }">
     <form class="modal-box w-11/12 max-w-2xl" x-on:submit.prevent="saveForm()">
       <h3 class="mb-4 text-lg font-bold"
@@ -302,7 +303,7 @@
               <select class="select w-full" x-model="form[field.key]"
                 :disabled="modalMode === 'view'" :required="field.required && fieldVisible(field)">
                 <option value="">Select…</option>
-                <template x-for="option in (field.options || [])" x-bind:key="optionValue(option)">
+                <template x-for="option in optionsFor(field)" x-bind:key="optionValue(option)">
                   <option :value="optionValue(option)" x-text="optionLabel(option)"></option>
                 </template>
               </select>
@@ -315,7 +316,7 @@
 
             <template x-if="field.type !== 'select' && field.type !== 'textarea'">
               <input class="input w-full" :type="field.type || 'text'" :min="field.min" :max="field.max"
-                step="any" x-model="form[field.key]"
+                :step="field.step ?? 'any'" x-model="form[field.key]"
                 :disabled="modalMode === 'view'" :required="field.required && fieldVisible(field)">
             </template>
 

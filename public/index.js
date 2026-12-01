@@ -6,6 +6,22 @@ import { optionValue, optionLabel, displayValue, money } from './helpers.js';
 
 window.Alpine = Alpine;
 
+function normalizeFilters(filters) {
+  if (Array.isArray(filters)) {
+    return filters;
+  }
+
+  return Object.entries(filters || {}).map(([key, filter]) => ({ key, ...filter }));
+}
+
+function normalizeOptions(payload) {
+  if (Array.isArray(payload)) {
+    return payload;
+  }
+
+  return payload?.options ?? payload?.body ?? payload?.data ?? [];
+}
+
 document.addEventListener('alpine:init', () => {
 
   Alpine.data('monitoringApp', () => ({
@@ -19,6 +35,9 @@ document.addEventListener('alpine:init', () => {
     filterValues: {},
     search: '',
 
+    // options fetched from `optionsSource` endpoints, keyed by URL
+    lookups: {},
+
     loading: false,
     saving: false,
     error: '',
@@ -26,6 +45,7 @@ document.addEventListener('alpine:init', () => {
 
     modalOpen: false,
     modalMode: 'view',
+    editingId: null,
 
     form: {},
     formErrors: {},
@@ -40,9 +60,14 @@ document.addEventListener('alpine:init', () => {
       await this.selectTab(this.tabs[0]);
     },
 
-    //
+    // form inputs come from header.fields
+    // keys like project numbers are simply never listed there, so they can't be typed in
     get formFields() {
-      return this.header.columns.filter((column) => !column.readonly);
+      return (this.header.fields || []).filter((field) => !field.readonly);
+    },
+
+    get activeFilterCount() {
+      return Object.values(this.filterValues).filter((v) => v !== '' && v !== null && v !== undefined).length;
     },
 
     get filteredItems() {
@@ -66,12 +91,34 @@ document.addEventListener('alpine:init', () => {
       this.header = { ...EMPTY_HEADER };
       this.items = [];
       this.filterValues = {};
+      this.lookups = {};
       this.search = '';
       this.error = '';
       this.notice = '';
       this.modalOpen = false;
 
       await this.loadPage();
+    },
+
+    // options for a field/filter: inline `options`, or the fetched `optionsSource`
+    optionsFor(def) {
+      return def.options || this.lookups[def.optionsSource] || [];
+    },
+
+    // fetch every optionsSource used by the form fields and filters (each URL once)
+    async loadLookups() {
+      const sources = [...this.header.fields, ...this.header.filters]
+        .map((def) => def.optionsSource)
+        .filter((source) => source && !this.lookups[source]);
+
+      await Promise.all([...new Set(sources)].map(async (source) => {
+        try {
+          this.lookups[source] = normalizeOptions(await request(source));
+        } catch (error) {
+          // not cached, so it retries next time
+          this.error = `Unable to load options (${source}): ${error.message}`;
+        }
+      }));
     },
 
     //
@@ -93,17 +140,18 @@ document.addEventListener('alpine:init', () => {
         const queryString = params.size ? '?' + params.toString() : '';
         const payload = await request(this.activeTab.route + queryString);
 
-        // set header and items
+        // set header and items (labels now come straight from the API)
         this.header = {
           ...EMPTY_HEADER,
           ...payload.header,
-          columns: (payload.header?.columns || []).map(column => ({
-            ...column,
-            label: this.activeTab.columnLabels?.[column.key] || column.label
-          }))
+          columns: payload.header?.columns || [],
+          fields: payload.header?.fields || [],
+          filters: normalizeFilters(payload.header?.filters)
         };
 
         this.items = payload.body || [];
+
+        await this.loadLookups();
       } catch (error) {
         this.items = [];
         this.error = error.message || 'Unable to load records.';
@@ -119,9 +167,14 @@ document.addEventListener('alpine:init', () => {
       await this.loadPage();
     },
 
+    recordId(item) {
+      return item?.id ?? item?.[this.header.key];
+    },
+
     // open the form modal
     openForm(mode, item = null) {
       this.modalMode = mode;
+      this.editingId = item ? this.recordId(item) : null;
       this.form = item ? { ...item } : {};
       this.formErrors = {};
       this.modalOpen = true;
@@ -139,22 +192,37 @@ document.addEventListener('alpine:init', () => {
       this.error = '';
       this.formErrors = {};
 
-      const method = this.modalMode === 'create' ? 'POST' : 'PUT';
+      const isCreate = this.modalMode === 'create';
       const body = {};
 
+      // only send fields the API declared; optional fields may stay empty
       this.formFields.forEach((field) => {
+        if (!this.fieldVisible(field)) {
+          return;
+        }
+
         const value = this.form[field.key];
 
-        if (this.fieldVisible(field) && value !== undefined && value !== '') {
+        if (value !== undefined && value !== '') {
           body[field.key] = value;
+        } else if (!isCreate && value === '') {
+          body[field.key] = null; // user cleared an optional field while editing
         }
       });
 
       try {
-        await request(this.activeTab.route, { method, body: JSON.stringify(body) });
+        if (!isCreate && (this.editingId === null || this.editingId === undefined)) {
+          throw new Error('Unable to determine record key for update.');
+        }
+
+        const url = isCreate
+          ? this.activeTab.route
+          : `${this.activeTab.route}/${encodeURIComponent(this.editingId)}`;
+
+        await request(url, { method: isCreate ? 'POST' : 'PUT', body: JSON.stringify(body) });
 
         this.modalOpen = false;
-        this.notice = this.modalMode === 'create' ? 'Record created.' : 'Record updated.';
+        this.notice = isCreate ? 'Record created.' : 'Record updated.';
         await this.loadPage();
       } catch (error) {
         this.formErrors = error.fieldErrors || {};
@@ -170,7 +238,7 @@ document.addEventListener('alpine:init', () => {
         return;
       }
 
-      const recordId = item?.id ?? item?.[this.header.key];
+      const recordId = this.recordId(item);
 
       if (recordId === null || recordId === undefined) {
         this.error = 'Unable to determine record key for deletion.';
@@ -202,38 +270,10 @@ document.addEventListener('alpine:init', () => {
       });
     },
 
-    optionValue(option) {
-      return typeof option === 'object' ? option.value : option;
-    },
-
-    optionLabel(option) {
-      return typeof option === 'object' ? option.label : option;
-    },
-
-    displayValue(value) {
-      if (value === null || value === undefined) {
-        return '';
-      }
-
-      if (typeof value === 'object') {
-        return JSON.stringify(value);
-      }
-
-      return String(value);
-    },
-
     // text shown in a table cell (formats money columns, otherwise plain text)
     cellText(item, column) {
       const value = item?.[column.key];
       return column.type === 'money' ? this.money(value) : this.displayValue(value);
-    },
-
-    money(value) {
-      if (value === null || value === undefined || value === '') {
-        return '';
-      }
-
-      return Number(value).toLocaleString('en-PH', { style: 'currency', currency: 'PHP' });
     }
   }));
 });

@@ -2,6 +2,10 @@ import { getAllProgress, getProgress, insertProgress, updateProgress, deleteProg
 
 import { validateProgress, validateProgressUpdate } from './validator.js';
 
+import { progressColumns } from '../config/columns.js';
+import { progressFields } from '../config/fields.js';
+import { progressFilters } from '../config/filters.js';
+
 export async function progressRoutes(app) {
   // GET: list progress reports with filters
   app.get('/api/progress', async (request, reply) => {
@@ -15,10 +19,9 @@ export async function progressRoutes(app) {
         key: ['con_no', 'rpt_no'],
         editable: true,
 
-        columns: Object.keys(rows[0] ?? {}).map(key => ({
-          key,
-          label: key
-        }))
+        columns: progressColumns,
+        fields: progressFields,
+        filters: progressFilters
       },
       body: rows
     };

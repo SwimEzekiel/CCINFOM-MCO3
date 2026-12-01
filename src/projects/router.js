@@ -1,6 +1,9 @@
 import { getAllProjects, getProject, insertProject, updateProject, deleteProject } from './service.js';
-
 import { validateProject } from './validator.js';
+
+import { projectColumns } from '../config/columns.js';
+import { projectFields } from '../config/fields.js';
+import { projectFilters } from '../config/filters.js';
 
 export async function projectRoutes(app) {
   // GET: list projects with filters
@@ -16,15 +19,14 @@ export async function projectRoutes(app) {
 
         // just get keys of first instance
         // this is kind of janky
-        columns: Object.keys(rows[0] ?? {}).map(key => ({
-          key,
-          label: key
-        }))
+        columns: projectColumns,
+        fields: projectFields,
+        filters: projectFilters,
       },
       body: rows
     };
 
-    console.log(response);
+    // console.log(JSON.stringify(response, null, 4))
 
     return reply.code(200).send(response);
   });

@@ -11,6 +11,7 @@ import { contractRoutes } from './contracts/router.js';
 import { progressRoutes } from './progress/router.js';
 import { inspectionRoutes } from './inspections/router.js';
 import { correctionRoutes } from './corrections/router.js';
+import { lookupRoutes } from './lookups/router.js';
 
 // config
 
@@ -49,6 +50,7 @@ await app.register(contractRoutes);
 await app.register(progressRoutes);
 await app.register(inspectionRoutes);
 await app.register(correctionRoutes);
+await app.register(lookupRoutes);
 
 // server start
 

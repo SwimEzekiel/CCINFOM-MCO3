@@ -2,6 +2,10 @@ import { getAllContracts, getContract, insertContract, updateContract, deleteCon
 
 import { validateContract, validateContractUpdate } from './validator.js';
 
+import { contractColumns } from '../config/columns.js';
+import { contractFields } from '../config/fields.js';
+import { contractFilters } from '../config/filters.js';
+
 export async function contractRoutes(app) {
   // GET: list contracts with filters
   app.get('/api/contracts', async (request, reply) => {
@@ -14,10 +18,9 @@ export async function contractRoutes(app) {
         key: 'con_no',
         editable: true,
 
-        columns: Object.keys(rows[0] ?? {}).map(key => ({
-          key,
-          label: key
-        }))
+        columns: contractColumns,
+        fields: contractFields,
+        filters: contractFilters
       },
       body: rows
     };

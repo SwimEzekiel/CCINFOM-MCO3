@@ -2,6 +2,10 @@ import { getAllCorrections, getCorrection, insertCorrection, updateCorrection, d
 
 import { validateCorrection, validateCorrectionUpdate } from './validator.js';
 
+import { correctionColumns } from '../config/columns.js';
+import { correctionFields } from '../config/fields.js';
+import { correctionFilters } from '../config/filters.js';
+
 export async function correctionRoutes(app) {
   // GET: list corrective actions with filters
   app.get('/api/corrective-actions', async (request, reply) => {
@@ -14,10 +18,9 @@ export async function correctionRoutes(app) {
         key: 'act_no',
         editable: true,
 
-        columns: Object.keys(rows[0] ?? {}).map(key => ({
-          key,
-          label: key
-        }))
+        columns: correctionColumns,
+        fields: correctionFields,
+        filters: correctionFilters
       },
       body: rows
     };

@@ -2,6 +2,10 @@ import { getAllInspections, getInspection, insertInspection, updateInspection, d
 
 import { validateInspection, validateInspectionUpdate } from './validator.js';
 
+import { inspectionColumns } from '../config/columns.js';
+import { inspectionFields } from '../config/fields.js';
+import { inspectionFilters } from '../config/filters.js';
+
 export async function inspectionRoutes(app) {
   // GET: list inspections with filters
   app.get('/api/inspections', async (request, reply) => {
@@ -14,10 +18,9 @@ export async function inspectionRoutes(app) {
         key: 'insp_no',
         editable: true,
 
-        columns: Object.keys(rows[0] ?? {}).map(key => ({
-          key,
-          label: key
-        }))
+        columns: inspectionColumns,
+        fields: inspectionFields,
+        filters: inspectionFilters
       },
       body: rows
     };

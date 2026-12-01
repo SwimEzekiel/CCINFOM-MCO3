@@ -2,6 +2,10 @@ import { getAllContractors, getContractor, insertContractor, updateContractor, d
 
 import { validateContractor, validateContractorUpdate } from './validator.js';
 
+import { contractorColumns } from '../config/columns.js';
+import { contractorFields } from '../config/fields.js';
+import { contractorFilters } from '../config/filters.js';
+
 export async function contractorRoutes(app) {
   // GET: list contractors with filters
   app.get('/api/contractors', async (request, reply) => {
@@ -14,10 +18,9 @@ export async function contractorRoutes(app) {
         key: 'cont_no',
         editable: true,
 
-        columns: Object.keys(rows[0] ?? {}).map(key => ({
-          key,
-          label: key
-        }))
+        columns: contractorColumns,
+        fields: contractorFields,
+        filters: contractorFilters
       },
       body: rows
     };

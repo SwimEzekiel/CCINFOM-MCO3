@@ -33,6 +33,7 @@ export async function getAllProjects(query = {}) {
       projects.proj_no AS project_no,
       projects.worktype AS work_type,
       projects.location,
+      projects.scope,
       municipalities.mun_name AS municipality,
       provinces.provname AS province,
       DATE_FORMAT(projects.apprdate, '%b %e, %Y') AS approval_date,
