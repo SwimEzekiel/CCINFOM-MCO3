@@ -464,19 +464,18 @@ export const progressReportFilters = {
   dateFrom: {
     column: 'p.submitdt',
     label: 'Submission Date From',
-    type: 'date',
-    required: true
+    type: 'date'
   },
   dateTo: {
     column: 'p.submitdt',
     label: 'Submission Date To',
-    type: 'date',
-    required: true
+    type: 'date'
   },
   con_no: {
     column: 'p.con_no',
-    label: 'Contract Reference',
-    type: 'number'
+    label: 'Contract',
+    type: 'select',
+    optionsSource: '/api/lookups/contracts'
   },
   rpt_no: {
     column: 'p.rpt_no',
@@ -485,13 +484,15 @@ export const progressReportFilters = {
   },
   proj_no: {
     column: 'pr.proj_no',
-    label: 'Project Reference',
-    type: 'number'
+    label: 'Project',
+    type: 'select',
+    optionsSource: '/api/lookups/projects'
   },
   cont_no: {
     column: 'ct.cont_no',
-    label: 'Contractor Reference',
-    type: 'number'
+    label: 'Contractor',
+    type: 'select',
+    optionsSource: '/api/lookups/contractors'
   },
   minPlan: {
     column: 'p.planpct',
