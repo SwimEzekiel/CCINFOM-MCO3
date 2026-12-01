@@ -1,31 +1,69 @@
+/*
+    The project coordinator needs to review progress submissions and
+    compare planned versus actual cumulative progress.
+
+    Member 3 supplies one row per saved progress submission, showing
+    contract and report references, project, contractor, reporting
+    interval, submission date, planned and actual cumulative percentages,
+    planned difference, and optional remarks.
+
+    Users choose a date basis (reporting period or submission date),
+    inclusive date ranges, and optional contract, report reference,
+    project, contractor, planned percentage range, and actual percentage
+    range.
+
+    Missing submissions must not be represented as zero percentages.
+    Only saved progress submissions are included.
+
+    Results are ordered by most recent submission date, then contract
+    reference and report reference, with clear no-results feedback.
+*/
+
 SELECT
-    p.con_no AS contract_no,
-    p.rpt_no AS report_no,
-    con.proj_no AS project_no,
-    pr.projname AS project_name,
-    con.cont_no AS contractor_no,
-    c.contname AS contractor_name,
-    p.periodfr AS period_from,
-    p.periodto AS period_to,
-    p.submitdt AS submission_date,
-    p.planpct AS planned_pct,
-    p.actpct AS submitted_pct,
-    (p.planpct - p.actpct) AS planned_minus_submitted_pts,
-    p.remarks
+    p.con_no AS Contract_Reference,
+    p.rpt_no AS Report_Reference,
+
+    pr.proj_no AS Project_Reference,
+    pr.projname AS Project_Name,
+
+    ct.contname AS Contractor,
+
+    p.periodfr AS Reporting_Period_From,
+    p.periodto AS Reporting_Period_To,
+    p.submitdt AS Submission_Date,
+
+    p.planpct AS Planned_Percentage,
+    p.actpct AS Actual_Percentage,
+
+    (p.actpct - p.planpct) AS Planned_Difference,
+
+    p.remarks AS Remarks
+
 FROM progress p
-INNER JOIN contracts con
-    ON con.con_no = p.con_no
+
+INNER JOIN contracts c
+    ON p.con_no = c.con_no
+
 INNER JOIN projects pr
-    ON pr.proj_no = con.proj_no
-INNER JOIN contractors c
-    ON c.cont_no = con.cont_no
-WHERE p.submitdt >= ?
-  AND p.submitdt <= ?
-  AND p.con_no = COALESCE(NULLIF(?, ''), p.con_no)
-  AND con.proj_no = COALESCE(NULLIF(?, ''), con.proj_no)
-  AND con.cont_no = COALESCE(NULLIF(?, ''), con.cont_no)
-  AND pr.worktype = COALESCE(NULLIF(?, ''), pr.worktype)
-  AND (? IS NULL OR (p.planpct - p.actpct) >= ?)
+    ON c.proj_no = pr.proj_no
+
+INNER JOIN contractors ct
+    ON c.cont_no = ct.cont_no
+
+WHERE
+    p.submitdt BETWEEN ? AND ?
+
+    AND (? IS NULL OR p.con_no = ?)
+    AND (? IS NULL OR p.rpt_no = ?)
+    AND (? IS NULL OR pr.proj_no = ?)
+    AND (? IS NULL OR ct.cont_no = ?)
+
+    AND (? IS NULL OR p.planpct >= ?)
+    AND (? IS NULL OR p.planpct <= ?)
+
+    AND (? IS NULL OR p.actpct >= ?)
+    AND (? IS NULL OR p.actpct <= ?)
+
 ORDER BY
     p.submitdt DESC,
     p.con_no ASC,
