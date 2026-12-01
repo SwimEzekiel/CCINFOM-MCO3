@@ -106,12 +106,21 @@ export const awardReportColumns = [
   { key: 'Summed_Contract_Amounts',  label: 'Total Contract Amount (PHP)', type: 'currency' }
 ];
 
+export const contractorReportColumns = [
+  { key: 'Contractor_Name',         label: 'Contractor Name' },
+  { key: 'Contractor_Reference',    label: 'Contractor Reference' },
+  { key: 'Municipality_Code',       label: 'Municipality Code' },
+  { key: 'Municipality_Name',       label: 'Municipality' },
+  { key: 'Contract_Count',          label: 'Contract Count',              type: 'integer' },
+  { key: 'Distinct_Project_Count',  label: 'Distinct Project Count',      type: 'integer' },
+  { key: 'Total_Awarded_Amount',    label: 'Total Awarded Amount (PHP)',  type: 'currency' }
+];
 
 export const progressReportColumns = [
+  { key: 'Project_Name',             label: 'Project Name' },
   { key: 'Contract_Reference',       label: 'Contract Reference' },
   { key: 'Report_Reference',         label: 'Report Reference' },
   { key: 'Project_Reference',        label: 'Project Reference' },
-  { key: 'Project_Name',             label: 'Project Name' },
   { key: 'Contractor',               label: 'Contractor' },
   { key: 'Reporting_Period_From',    label: 'Period From',             type: 'date' },
   { key: 'Reporting_Period_To',      label: 'Period To',               type: 'date' },

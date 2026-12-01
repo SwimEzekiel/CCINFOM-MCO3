@@ -25,10 +25,73 @@ export async function getReport1({ dateFrom, dateTo, worktype = null, minaward =
   return rows;
 }
 
-export async function getReport2(values) {
-  const [rows] = await pool.query(`
+// values = [dateFrom, dateTo, regDateTo, cont_no, contname, muncode, minContracts]
+export async function getReport2({
+  dateFrom = '1000-01-01',
+  dateTo = '9999-12-31',
+  regDateTo = '9999-12-31',
+  cont_no = null,
+  contname = null,
+  muncode = null,
+  minContracts = 0
+} = {}) {
+  const values = [
+    dateFrom,
+    dateTo,
+    regDateTo,
+    cont_no,
+    contname,
+    muncode,
+    minContracts
+  ];
 
- `, values);
+  const [rows] = await pool.query(`
+    SELECT
+        c.cont_no AS Contractor_Reference,
+        c.contname AS Contractor_Name,
+        c.muncode AS Municipality_Code,
+        m.mun_name AS Municipality_Name,
+
+        COUNT(con.con_no) AS Contract_Count,
+        COUNT(DISTINCT con.proj_no) AS Distinct_Project_Count,
+        COALESCE(SUM(con.amount), 0.00) AS Total_Awarded_Amount
+
+    FROM contractors c
+
+    INNER JOIN municipalities m
+        ON m.muncode = c.muncode
+
+    LEFT JOIN contracts con
+        ON con.cont_no = c.cont_no
+        AND con.awarddt BETWEEN ? AND ?
+
+    WHERE
+        c.regdate <= ?
+
+        AND (? IS NULL OR c.cont_no = ?)
+        AND (? IS NULL OR c.contname LIKE CONCAT('%', ?, '%'))
+        AND (? IS NULL OR c.muncode = ?)
+
+    GROUP BY
+        c.cont_no,
+        c.contname,
+        c.muncode,
+        m.mun_name
+
+    HAVING Contract_Count >= ?
+
+    ORDER BY
+        Contract_Count DESC,
+        Contractor_Reference ASC
+  `, [
+    dateFrom,
+    dateTo,
+    regDateTo,
+    cont_no, cont_no,
+    contname, contname,
+    muncode, muncode,
+    minContracts
+  ]);
 
   return rows;
 }

@@ -430,6 +430,8 @@ export const correctionFilters = {
 
 // ------------ REPORTS
 
+// report 1
+
 export const awardReportFilters = {
   dateFrom: {
     column: 'c.awarddt',
@@ -459,6 +461,52 @@ export const awardReportFilters = {
     required: true
   }
 };
+
+// report 2
+
+export const contractorReportFilters = {
+  dateFrom: {
+    column: 'con.awarddt',
+    label: 'Award Date From',
+    type: 'date'
+  },
+  dateTo: {
+    column: 'con.awarddt',
+    label: 'Award Date To',
+    type: 'date'
+  },
+  regDateTo: {
+    column: 'c.regdate',
+    label: 'Registration Date Until',
+    type: 'date'
+  },
+  cont_no: {
+    column: 'c.cont_no',
+    label: 'Contractor',
+    type: 'select',
+    optionsSource: '/api/lookups/contractors'
+  },
+  contname: {
+    column: 'c.contname',
+    label: 'Contractor Name',
+    type: 'text'
+  },
+  muncode: {
+    column: 'c.muncode',
+    label: 'Municipality',
+    type: 'select',
+    optionsSource: '/api/lookups/municipalities'
+  },
+  minContracts: {
+    column: 'Contract_Count',
+    label: 'Minimum Contract Count',
+    type: 'number',
+    min: 0,
+    default: 0
+  }
+};
+
+// report 3
 
 export const progressReportFilters = {
   dateFrom: {

@@ -1,7 +1,7 @@
 import { getReport1, getReport2, getReport3, getReport4 } from './service.js';
 
-import { awardReportColumns, correctionReportColumns, progressReportColumns } from '../config/columns.js';
-import { awardReportFilters, correctionReportFilters, progressReportFilters } from '../config/filters.js';
+import { awardReportColumns, contractorReportColumns, correctionReportColumns, progressReportColumns } from '../config/columns.js';
+import { awardReportFilters, contractorReportFilters, correctionReportFilters, progressReportFilters } from '../config/filters.js';
 
 export async function reportRoutes(app) {
   // GET: list projects with filters
@@ -32,7 +32,27 @@ export async function reportRoutes(app) {
   });
 
   app.get('/api/reports/2', async (request, reply) => {
+    const rows = await getReport2(request.query);
 
+    const response = {
+      header: {
+        title: 'Contractor Award Summary',
+        description: 'Contractors and their awarded contracts within the selected period, including project counts and total awarded amounts.',
+        key: 'Contractor_Reference',
+        editable: false,
+
+        emptyMessage:
+          'No contractors matched your filters. Check the award date range, registration date, ' +
+          'contractor, municipality, and minimum contract count.',
+
+        columns: contractorReportColumns,
+        fields: [],
+        filters: contractorReportFilters
+      },
+      body: rows
+    };
+
+    return reply.code(200).send(response);
   });
 
   app.get('/api/reports/3', async (request, reply) => {
