@@ -326,30 +326,30 @@ INSERT INTO corrections (act_no, issue, due_date, done_dt, close_dt, response, s
 -- ---------------------------------------------------------------------
 -- 9. Routine inspection subtype (weather + access)
 -- ---------------------------------------------------------------------
-INSERT INTO routine_insp (insp_no, weather, access) VALUES
-('INSP-001', 'O', 'O'),
-('INSP-003', 'C', 'O'),
-('INSP-006', 'C', 'O'),
-('INSP-007', 'H', 'R'),
-('INSP-010', 'C', 'O'),
-('INSP-012', 'O', 'O'),
-('INSP-013', 'C', 'O'),
-('INSP-014', 'C', 'O'),
-('INSP-016', 'L', 'O'),
-('INSP-018', 'O', 'R'),
-('INSP-019', 'C', 'O'),
-('INSP-020', 'C', 'R'),
-('INSP-021', 'C', 'O'),
-('INSP-022', 'O', 'U'),
-('INSP-023', 'C', 'O'),
-('INSP-024', 'O', 'O'),
-('INSP-026', 'L', 'O'),
-('INSP-028', 'C', 'O'),
-('INSP-029', 'H', 'R'),
-('INSP-031', 'O', 'O'),
-('INSP-033', 'C', 'O'),
-('INSP-034', 'L', 'R'),
-('INSP-035', 'O', 'O');
+INSERT INTO routine_insp (insp_no, weather, access, act_no) VALUES
+('INSP-001', 'O', 'Open',        'ACT-001'),
+('INSP-003', 'C', 'Open',        'ACT-002'),
+('INSP-006', 'C', 'Open',        NULL),
+('INSP-007', 'H', 'Restricted',  'ACT-003'),
+('INSP-010', 'C', 'Open',        'ACT-004'),
+('INSP-012', 'O', 'Open',        NULL),
+('INSP-013', 'C', 'Open',        NULL),
+('INSP-014', 'C', 'Open',        'ACT-005'),
+('INSP-016', 'L', 'Open',        'ACT-006'),
+('INSP-018', 'O', 'Restricted',  'ACT-007'),
+('INSP-019', 'C', 'Open',        'ACT-008'),
+('INSP-020', 'C', 'Restricted',  'ACT-009'),
+('INSP-021', 'C', 'Open',        NULL),
+('INSP-022', 'O', 'Unavailable', 'ACT-010'),
+('INSP-023', 'C', 'Open',        NULL),
+('INSP-024', 'O', 'Open',        'ACT-011'),
+('INSP-026', 'L', 'Open',        'ACT-012'),
+('INSP-028', 'C', 'Open',        NULL),
+('INSP-029', 'H', 'Restricted',  'ACT-013'),
+('INSP-031', 'O', 'Open',        'ACT-014'),
+('INSP-033', 'C', 'Open',        'ACT-015'),
+('INSP-034', 'L', 'Restricted',  NULL),
+('INSP-035', 'O', 'Open',        'ACT-016');
 
 -- ---------------------------------------------------------------------
 -- 10. Verification inspection subtype (action + evidence + verdict)
@@ -360,19 +360,19 @@ INSERT INTO routine_insp (insp_no, weather, access) VALUES
 --     ACT-006 : FurtherWork only (re-reported done, not yet re-verified)
 --     ACT-013 : NotVerified only
 -- ---------------------------------------------------------------------
-INSERT INTO verify_insp (insp_no, act_no, evidref, verdict) VALUES
-('INSP-002', 'ACT-001', 'EV-2025-0722-A', 'SA'),
-('INSP-004', 'ACT-002', 'EV-2025-1219-B', 'FW'),
-('INSP-005', 'ACT-002', 'EV-2026-0116-A', 'SA'),
-('INSP-008', 'ACT-003', 'EV-2025-1009-A', 'NV'),
-('INSP-009', 'ACT-003', 'EV-2025-1028-C', 'SA'),
-('INSP-011', 'ACT-004', 'EV-2026-0225-A', 'SA'),
-('INSP-015', 'ACT-005', 'EV-2026-0310-A', 'SA'),
-('INSP-017', 'ACT-006', 'EV-2026-0902-A', 'FW'),
-('INSP-025', 'ACT-011', 'EV-2026-0311-B', 'SA'),
-('INSP-027', 'ACT-012', 'EV-2026-0909-A', 'SA'),
-('INSP-030', 'ACT-013', 'EV-2026-1008-A', 'NV'),
-('INSP-032', 'ACT-014', 'EV-2026-0715-A', 'SA');
+INSERT INTO verify_insp (insp_no, evidref, verdict) VALUES
+('INSP-002', 'EV-2025-0722-A', 'SA'),  -- ACT-001
+('INSP-004', 'EV-2025-1219-B', 'FW'),  -- ACT-002
+('INSP-005', 'EV-2026-0116-A', 'SA'),  -- ACT-002
+('INSP-008', 'EV-2025-1009-A', 'NV'),  -- ACT-003
+('INSP-009', 'EV-2025-1028-C', 'SA'),  -- ACT-003
+('INSP-011', 'EV-2026-0225-A', 'SA'),  -- ACT-004
+('INSP-015', 'EV-2026-0310-A', 'SA'),  -- ACT-005
+('INSP-017', 'EV-2026-0902-A', 'FW'),  -- ACT-006
+('INSP-025', 'EV-2026-0311-B', 'SA'),  -- ACT-011
+('INSP-027', 'EV-2026-0909-A', 'SA'),  -- ACT-012
+('INSP-030', 'EV-2026-1008-A', 'NV'),  -- ACT-013
+('INSP-032', 'EV-2026-0715-A', 'SA');  -- ACT-014
 
 COMMIT;
 

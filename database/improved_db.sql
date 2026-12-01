@@ -14,6 +14,7 @@ SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,N
 -- -----------------------------------------------------
 -- Schema G13_floodproj
 -- -----------------------------------------------------
+DROP DATABASE `G13_floodproj`;
 CREATE SCHEMA IF NOT EXISTS `G13_floodproj` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci ;
 USE `G13_floodproj` ;
 
@@ -283,6 +284,7 @@ CREATE TABLE IF NOT EXISTS `G13_floodproj`.`routine_insp` (
   `insp_no` VARCHAR(24) NOT NULL,
   `weather` VARCHAR(1) NOT NULL,
   `access` ENUM("Open", "Restricted", "Unavailable") NOT NULL,
+  `act_no` VARCHAR(24) NOT NULL,
   PRIMARY KEY (`insp_no`),
   INDEX `fk_routine_insp_ref_weather1_idx` (`weather` ASC) VISIBLE,
   CONSTRAINT `fk_routine_insp_inspections1`
@@ -293,6 +295,11 @@ CREATE TABLE IF NOT EXISTS `G13_floodproj`.`routine_insp` (
   CONSTRAINT `fk_routine_insp_ref_weather1`
     FOREIGN KEY (`weather`)
     REFERENCES `G13_floodproj`.`ref_weather` (`weather_code`)
+    ON DELETE NO ACTION
+    ON UPDATE NO ACTION,
+  CONSTRAINT `fk_verify_insp_corrections1`
+    FOREIGN KEY (`act_no`)
+    REFERENCES `G13_floodproj`.`corrections` (`act_no`)
     ON DELETE NO ACTION
     ON UPDATE NO ACTION)
 ENGINE = InnoDB;
@@ -314,7 +321,6 @@ ENGINE = InnoDB;
 -- -----------------------------------------------------
 CREATE TABLE IF NOT EXISTS `G13_floodproj`.`verify_insp` (
   `insp_no` VARCHAR(24) NOT NULL,
-  `act_no` VARCHAR(24) NOT NULL,
   `evidref` VARCHAR(60) NOT NULL,
   `verdict` VARCHAR(2) NOT NULL,
   PRIMARY KEY (`insp_no`),
@@ -323,11 +329,6 @@ CREATE TABLE IF NOT EXISTS `G13_floodproj`.`verify_insp` (
   CONSTRAINT `fk_verify_insp_inspections1`
     FOREIGN KEY (`insp_no`)
     REFERENCES `G13_floodproj`.`inspections` (`insp_no`)
-    ON DELETE NO ACTION
-    ON UPDATE NO ACTION,
-  CONSTRAINT `fk_verify_insp_corrections1`
-    FOREIGN KEY (`act_no`)
-    REFERENCES `G13_floodproj`.`corrections` (`act_no`)
     ON DELETE NO ACTION
     ON UPDATE NO ACTION,
   CONSTRAINT `fk_verify_insp_ref_verdict1`
