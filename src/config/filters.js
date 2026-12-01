@@ -430,6 +430,8 @@ export const correctionFilters = {
 
 // ------------ REPORTS
 
+// report 1
+
 export const awardReportFilters = {
   dateFrom: {
     column: 'c.awarddt',
@@ -459,6 +461,52 @@ export const awardReportFilters = {
     required: true
   }
 };
+
+// report 2
+
+export const contractorReportFilters = {
+  dateFrom: {
+    column: 'con.awarddt',
+    label: 'Award Date From',
+    type: 'date'
+  },
+  dateTo: {
+    column: 'con.awarddt',
+    label: 'Award Date To',
+    type: 'date'
+  },
+  regDateTo: {
+    column: 'c.regdate',
+    label: 'Registration Date Until',
+    type: 'date'
+  },
+  cont_no: {
+    column: 'c.cont_no',
+    label: 'Contractor',
+    type: 'select',
+    optionsSource: '/api/lookups/contractors'
+  },
+  contname: {
+    column: 'c.contname',
+    label: 'Contractor Name',
+    type: 'text'
+  },
+  muncode: {
+    column: 'c.muncode',
+    label: 'Municipality',
+    type: 'select',
+    optionsSource: '/api/lookups/municipalities'
+  },
+  minContracts: {
+    column: 'Contract_Count',
+    label: 'Minimum Contract Count',
+    type: 'number',
+    min: 0,
+    default: 0
+  }
+};
+
+// report 3
 
 export const progressReportFilters = {
   dateFrom: {
@@ -524,47 +572,48 @@ export const progressReportFilters = {
   }
 };
 
+// report 4
+
 export const correctionReportFilters = {
   dateFrom: {
     column: 'i.inspdate',
     label: 'Inspection Date From',
-    type: 'date',
-    required: true
+    type: 'date'
   },
   dateTo: {
     column: 'i.inspdate',
     label: 'Inspection Date To',
-    type: 'date',
-    required: true
+    type: 'date'
   },
   con_no: {
     column: 'i.con_no',
-    label: 'Contract Reference',
-    type: 'text'
+    label: 'Contract',
+    type: 'select',
+    optionsSource: '/api/lookups/contracts'
   },
   proj_no: {
     column: 'con.proj_no',
-    label: 'Project Reference',
-    type: 'text'
+    label: 'Project',
+    type: 'select',
+    optionsSource: '/api/lookups/projects'
   },
   severity: {
     column: 'cor.severity',
     label: 'Severity',
     type: 'select',
-    options: [] // fill from ref_severity (value: severity_code, label: name)
+    optionsSource: '/api/lookups/severities'
   },
   actstat: {
     column: 'cor.actstat',
-    label: 'Action State',
+    label: 'Action Status',
     type: 'select',
-    options: [] // fill from ref_state (value: state_code, label: name)
+    optionsSource: '/api/lookups/action-statuses'
   },
-  minaction: {
-    column: 'COUNT(DISTINCT cor.act_no)',
+  minActions: {
+    column: 'Action_Count',
     label: 'Minimum Action Count',
     type: 'number',
     min: 0,
-    default: 0,
-    required: true
+    default: 0
   }
 };

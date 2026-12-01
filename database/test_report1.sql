@@ -39,10 +39,10 @@
 	HAVING Award_Count > ? (cannot be negative)
 
     ORDER BY Award_Count DESC, Project_Reference
-    
+
     GROUP BY p.proj_no
 */
-SELECT  p.proj_no AS Project_Reference, 
+SELECT  p.proj_no AS Project_Reference,
 		projname AS Project_Name,
 		worktype AS Work_Type, 
 		r.name AS Current_Status, 
