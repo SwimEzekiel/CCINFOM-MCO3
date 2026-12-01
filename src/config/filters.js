@@ -426,3 +426,81 @@ export const correctionFilters = {
     type: 'date'
   }
 };
+
+
+// ------------ REPORTS
+
+export const awardReportFilters = {
+  dateFrom: {
+    column: 'c.awarddt',
+    label: 'Award Date From',
+    type: 'date',
+    required: true
+  },
+  dateTo: {
+    column: 'c.awarddt',
+    label: 'Award Date To',
+    type: 'date',
+    required: true
+  },
+  worktype: {
+    column: 'p.worktype',
+    label: 'Work Type',
+    type: 'select',
+    options: ['Drainage', 'Riverbank', 'Dike', 'Dredging'],
+    required: true
+  },
+  minaward: {
+    column: 'Award_Count',
+    label: 'Minimum Award Count',
+    type: 'number',
+    min: 0,
+    default: 0,
+    required: true
+  }
+};
+
+export const correctionReportFilters = {
+  dateFrom: {
+    column: 'i.inspdate',
+    label: 'Inspection Date From',
+    type: 'date',
+    required: true
+  },
+  dateTo: {
+    column: 'i.inspdate',
+    label: 'Inspection Date To',
+    type: 'date',
+    required: true
+  },
+  con_no: {
+    column: 'i.con_no',
+    label: 'Contract Reference',
+    type: 'text'
+  },
+  proj_no: {
+    column: 'con.proj_no',
+    label: 'Project Reference',
+    type: 'text'
+  },
+  severity: {
+    column: 'cor.severity',
+    label: 'Severity',
+    type: 'select',
+    options: [] // fill from ref_severity (value: severity_code, label: name)
+  },
+  actstat: {
+    column: 'cor.actstat',
+    label: 'Action State',
+    type: 'select',
+    options: [] // fill from ref_state (value: state_code, label: name)
+  },
+  minaction: {
+    column: 'COUNT(DISTINCT cor.act_no)',
+    label: 'Minimum Action Count',
+    type: 'number',
+    min: 0,
+    default: 0,
+    required: true
+  }
+};

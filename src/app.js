@@ -13,6 +13,8 @@ import { inspectionRoutes } from './inspections/router.js';
 import { correctionRoutes } from './corrections/router.js';
 import { lookupRoutes } from './utils/lookups.js';
 
+import { reportRoutes } from './reports/router.js'
+
 // config
 
 dotenv.config();
@@ -51,6 +53,7 @@ await app.register(progressRoutes);
 await app.register(inspectionRoutes);
 await app.register(correctionRoutes);
 await app.register(lookupRoutes);
+await app.register(reportRoutes);
 
 // server start
 

@@ -89,3 +89,35 @@ export const correctionColumns = [
   { key: 'project_name', label: 'Project Name' },
   { key: 'contract_no', label: 'Contract Reference' }
 ];
+
+
+// ---------------------- REPORTS
+
+// Report 1: Project Contract Awards
+
+export const awardReportColumns = [
+  { key: 'Project_Name',             label: 'Project Name' },
+  { key: 'Project_Reference',        label: 'Project Reference' },
+  { key: 'Work_Type',                label: 'Work Type' },
+  { key: 'Current_Status',           label: 'Current Status' },
+  { key: 'Current_Budget',           label: 'Current Budget (PHP)',        type: 'currency' },
+  { key: 'Award_Count',              label: 'Award Count',                 type: 'integer' },
+  { key: 'Distinct_Contractors',     label: 'Distinct Contractors',        type: 'integer' },
+  { key: 'Summed_Contract_Amounts',  label: 'Total Contract Amount (PHP)', type: 'currency' }
+];
+
+
+// Report 4: Routine Inspection Corrections
+// Keys match the aliases returned by getReport4().
+
+export const correctionReportColumns = [
+  { key: 'contract_no',                    label: 'Contract Reference' },
+  { key: 'project_no',                     label: 'Project Reference' },
+  { key: 'project_name',                   label: 'Project Name' },
+  { key: 'severity_code',                  label: 'Severity Code' },
+  { key: 'severity_name',                  label: 'Severity' },
+  { key: 'action_state_code',              label: 'Action State Code' },
+  { key: 'action_state_name',              label: 'Action State' },
+  { key: 'action_count',                   label: 'Corrective Actions',        type: 'integer' },
+  { key: 'originating_routine_insp_count', label: 'Originating Routine Inspections', type: 'integer' }
+];
