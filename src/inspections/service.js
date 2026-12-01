@@ -70,22 +70,36 @@ export async function getInspection(id) {
 
 export async function insertInspection(body) {
   const {
-    insp_no, con_no, inspdate, insptype,
+    con_no, inspdate, insptype,
     insp_by, findings, verpct
   } = body;
 
-  const [result] = await pool.query(`
-    INSERT INTO inspections (
-      insp_no, con_no, inspdate, insptype,
-      insp_by, findings, verpct
-    )
-    VALUES (?, ?, ?, ?, ?, ?, ?)
-  `, [
-    insp_no, con_no, inspdate, insptype,
-    insp_by, findings, verpct ?? null
-  ]);
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const [[{ last }]] = await pool.query(`
+      SELECT MAX(CAST(SUBSTRING_INDEX(insp_no, '-', -1) AS UNSIGNED)) AS last
+      FROM inspections
+      WHERE insp_no LIKE ?
+    `, ['INSP-%']);
 
-  return result;
+    const insp_no = `INSP-${String((last ?? 0) + 1).padStart(3, '0')}`;
+
+    try {
+      const [result] = await pool.query(`
+        INSERT INTO inspections (
+          insp_no, con_no, inspdate, insptype,
+          insp_by, findings, verpct
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+      `, [
+        insp_no, con_no, inspdate, insptype,
+        insp_by, findings, verpct ?? null
+      ]);
+
+      return { ...result, insp_no };
+    } catch (error) {
+      if (error.code !== 'ER_DUP_ENTRY' || attempt === 2) throw error;
+    }
+  }
 }
 
 export async function updateInspection(id, body) {

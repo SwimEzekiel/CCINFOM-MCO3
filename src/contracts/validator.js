@@ -1,7 +1,6 @@
 // https://fastify.dev/docs/latest/Reference/Validation-and-Serialization/
 
 const properties = {
-  con_no:   { type: 'string', minLength: 1, maxLength: 24 },
   proj_no:  { type: 'string', minLength: 1, maxLength: 20 },
   cont_no:  { type: 'string', minLength: 1, maxLength: 16 },
   awarddt:  { type: 'string', format: 'date' },
@@ -19,7 +18,7 @@ export const validateContract = {
   body: {
     type: 'object',
     required: [
-      'con_no', 'proj_no', 'cont_no', 'awarddt', 'startdt',
+      'proj_no', 'cont_no', 'awarddt', 'startdt',
       'endplan', 'amount', 'siteeng', 'constat'
     ],
     additionalProperties: false,

@@ -15,7 +15,7 @@ Installing dependencies
 npm install
 ```
 
-Running the server - ensure that you've setup your `.env` for `MYSQL_USER`, `MYSQL_PASSWORD`, and `MYSQL_DATABASE`.
+Running the server - ensure that you've setup your `.env` for `MYSQL_USER`, `MYSQL_PASSWORD`, `MYSQL_PORT`, and `MYSQL_DATABASE`.
 
 ```bash
 npm run dev

@@ -1,7 +1,6 @@
 // https://fastify.dev/docs/latest/Reference/Validation-and-Serialization/
 
 const properties = {
-  cont_no:  { type: 'string', minLength: 1, maxLength: 16 },
   contname: { type: 'string', minLength: 1, maxLength: 150 },
   regref:   { type: ['string', 'null'], maxLength: 60 },
   address:  { type: 'string', minLength: 1, maxLength: 200 },
@@ -16,7 +15,7 @@ const { cont_no, ...updateProperties } = properties;
 export const validateContractor = {
   body: {
     type: 'object',
-    required: ['cont_no', 'contname', 'address', 'contact', 'regdate', 'muncode'],
+    required: ['contname', 'address', 'contact', 'regdate', 'muncode'],
     additionalProperties: false,
     properties
   }

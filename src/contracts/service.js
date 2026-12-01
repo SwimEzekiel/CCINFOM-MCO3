@@ -58,25 +58,41 @@ export async function getContract(id) {
 
 export async function insertContract(body) {
   const {
-    con_no, proj_no, cont_no,
+    proj_no, cont_no,
     awarddt, startdt, endplan, amount, endact,
     siteeng, constat
   } = body;
 
-  const [result] = await pool.query(`
-    INSERT INTO contracts (
-      con_no, proj_no, cont_no,
-      awarddt, startdt, endplan, amount, endact,
-      siteeng, constat
-    )
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-  `, [
-    con_no, proj_no, cont_no,
-    awarddt, startdt, endplan, amount, endact ?? null,
-    siteeng, constat
-  ]);
+  const year = awarddt.slice(0, 4);
 
-  return result;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const [[{ last }]] = await pool.query(`
+      SELECT MAX(CAST(SUBSTRING_INDEX(con_no, '-', -1) AS UNSIGNED)) AS last
+      FROM contracts
+      WHERE con_no LIKE ?
+    `, [`CON-${year}-%`]);
+
+    const con_no = `CON-${year}-${String((last ?? 0) + 1).padStart(3, '0')}`;
+
+    try {
+      const [result] = await pool.query(`
+        INSERT INTO contracts (
+          con_no, proj_no, cont_no,
+          awarddt, startdt, endplan, amount, endact,
+          siteeng, constat
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `, [
+        con_no, proj_no, cont_no,
+        awarddt, startdt, endplan, amount, endact ?? null,
+        siteeng, constat
+      ]);
+
+      return { ...result, con_no };
+    } catch (error) {
+      if (error.code !== 'ER_DUP_ENTRY' || attempt === 2) throw error;
+    }
+  }
 }
 
 export async function updateContract(id, body) {

@@ -15,7 +15,7 @@ export const TABS = [
   { name: 'Contracts', route: '/api/contracts' },
   { name: 'Progress', route: '/api/progress' },
   { name: 'Inspections', route: '/api/inspections' },
-  { name: 'Corrective actions', route: '/api/corrective-actions' },
+  { name: 'Corrective Actions', route: '/api/corrective-actions' },
 
   // reports
   { name: 'Project & Contract Admin', route: '/api/reports/1' },

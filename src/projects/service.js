@@ -65,62 +65,88 @@ export async function getProject(id) {
 
 export async function insertProject(body) {
   const {
-    proj_no,
     projname,
     worktype,
+    location,
     scope,
-    full_location: { location, muncode, provcode },
     apprdate,
     budget,
+    compdate = null,
+    accptref = null,
+    muncode,
+    provcode,
     projstat
   } = body;
 
-  const [result] = await pool.query(`
-    INSERT INTO projects (
-      proj_no, projname, worktype, scope,
-      location, muncode, provcode,
-      apprdate, budget, projstat
-    )
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-  `, [
-    proj_no, projname, worktype, scope,
-    location, muncode, provcode,
-    apprdate, budget, projstat
-  ]);
+  const year = apprdate.slice(0, 4);
 
-  return result;
+  // retry in case two requests grab the same number at the same time
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const [[{ last }]] = await pool.query(`
+      SELECT MAX(CAST(SUBSTRING_INDEX(proj_no, '-', -1) AS UNSIGNED)) AS last
+      FROM projects
+      WHERE proj_no LIKE ?
+    `, [`PRJ-${year}-%`]);
+
+    const proj_no = `PRJ-${year}-${String((last ?? 0) + 1).padStart(3, '0')}`;
+
+    try {
+      const [result] = await pool.query(`
+        INSERT INTO projects (
+          proj_no, projname, worktype, location, scope,
+          apprdate, budget, compdate, accptref,
+          muncode, provcode, projstat
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `, [
+        proj_no, projname, worktype, location, scope,
+        apprdate, budget, compdate, accptref,
+        muncode, provcode, projstat
+      ]);
+
+      return { ...result, proj_no };
+    } catch (error) {
+      if (error.code !== 'ER_DUP_ENTRY' || attempt === 2) {
+        throw error;
+      }
+    }
+  }
 }
 
 export async function updateProject(id, body) {
   const {
-    proj_no,
     projname,
     worktype,
+    location,
     scope,
-    full_location: { location, muncode, provcode },
     apprdate,
     budget,
+    compdate = null,
+    accptref = null,
+    muncode,
+    provcode,
     projstat
   } = body;
 
   const [result] = await pool.query(`
     UPDATE projects
     SET
-      proj_no = ?,
       projname = ?,
       worktype = ?,
-      scope = ?,
       location = ?,
-      muncode = ?,
-      provcode = ?,
+      scope = ?,
       apprdate = ?,
       budget = ?,
+      compdate = ?,
+      accptref = ?,
+      muncode = ?,
+      provcode = ?,
       projstat = ?
-    WHERE id = ?
+    WHERE proj_no = ?
   `, [
-    proj_no, projname, worktype, scope,
-    location, muncode, provcode,
-    apprdate, budget, projstat,
+    projname, worktype, location, scope,
+    apprdate, budget, compdate, accptref,
+    muncode, provcode, projstat,
     id
   ]);
 

@@ -1,7 +1,6 @@
 // https://fastify.dev/docs/latest/Reference/Validation-and-Serialization/
 
 const properties = {
-  act_no:    { type: 'string', minLength: 1, maxLength: 24 },
   issue:     { type: 'string', minLength: 1, maxLength: 500 },
   due_date:  { type: 'string', format: 'date' },
   done_dt:   { type: ['string', 'null'], format: 'date' },
@@ -16,7 +15,7 @@ const { act_no, ...updateProperties } = properties;
 export const validateCorrection = {
   body: {
     type: 'object',
-    required: ['act_no', 'issue', 'due_date', 'severity', 'actstat'],
+    required: ['issue', 'due_date', 'severity', 'actstat'],
     additionalProperties: false,
     properties
   }

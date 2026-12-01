@@ -37,7 +37,7 @@ export const contractColumns = [
   { key: 'start_date', label: 'Start Date' },
   { key: 'planned_end', label: 'Planned End Date' },
   { key: 'actual_end', label: 'Actual End Date' },
-  { key: 'contract_amount', label: 'Contract Amount' },
+  { key: 'contract_amount', label: 'Contract Amount (PHP)' },
   { key: 'site_engineer', label: 'Site Engineer' },
   { key: 'status', label: 'Contract Status' }
 ];

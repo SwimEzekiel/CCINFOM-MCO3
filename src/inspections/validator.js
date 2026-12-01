@@ -1,7 +1,6 @@
 // https://fastify.dev/docs/latest/Reference/Validation-and-Serialization/
 
 const properties = {
-  insp_no:  { type: 'string', minLength: 1, maxLength: 24 },
   con_no:   { type: 'string', minLength: 1, maxLength: 24 },
   inspdate: { type: 'string', format: 'date' },
   insptype: { type: 'string', enum: ['Routine', 'Verification'] },
@@ -15,7 +14,7 @@ const { insp_no, ...updateProperties } = properties;
 export const validateInspection = {
   body: {
     type: 'object',
-    required: ['insp_no', 'con_no', 'inspdate', 'insptype', 'insp_by', 'findings'],
+    required: ['con_no', 'inspdate', 'insptype', 'insp_by', 'findings'],
     additionalProperties: false,
     properties
   }

@@ -63,22 +63,36 @@ export async function getCorrection(id) {
 
 export async function insertCorrection(body) {
   const {
-    act_no, issue, due_date, done_dt,
+    issue, due_date, done_dt,
     close_dt, response, severity, actstat
   } = body;
 
-  const [result] = await pool.query(`
-    INSERT INTO corrections (
-      act_no, issue, due_date, done_dt,
-      close_dt, response, severity, actstat
-    )
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-  `, [
-    act_no, issue, due_date, done_dt ?? null,
-    close_dt ?? null, response ?? null, severity, actstat
-  ]);
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const [[{ last }]] = await pool.query(`
+      SELECT MAX(CAST(SUBSTRING_INDEX(act_no, '-', -1) AS UNSIGNED)) AS last
+      FROM corrections
+      WHERE act_no LIKE ?
+    `, ['ACT-%']);
 
-  return result;
+    const act_no = `ACT-${String((last ?? 0) + 1).padStart(3, '0')}`;
+
+    try {
+      const [result] = await pool.query(`
+        INSERT INTO corrections (
+          act_no, issue, due_date, done_dt,
+          close_dt, response, severity, actstat
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      `, [
+        act_no, issue, due_date, done_dt ?? null,
+        close_dt ?? null, response ?? null, severity, actstat
+      ]);
+
+      return { ...result, act_no };
+    } catch (error) {
+      if (error.code !== 'ER_DUP_ENTRY' || attempt === 2) throw error;
+    }
+  }
 }
 
 export async function updateCorrection(id, body) {

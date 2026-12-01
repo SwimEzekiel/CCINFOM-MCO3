@@ -156,7 +156,7 @@ export const contractFields = [
   },
   {
     key: 'amount',
-    label: 'Contract Amount',
+    label: 'Contract Amount (PHP)',
     type: 'number',
     required: true,
     min: 0,

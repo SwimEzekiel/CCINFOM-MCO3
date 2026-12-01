@@ -53,25 +53,39 @@ export async function getProgress(con_no, rpt_no) {
   );
   return rows[0];
 }
-
 export async function insertProgress(body) {
   const {
-    con_no, rpt_no, periodfr, periodto,
+    con_no, periodfr, periodto,
     submitdt, planpct, actpct, remarks
   } = body;
 
-  const [result] = await pool.query(`
-    INSERT INTO progress (
-      con_no, rpt_no, periodfr, periodto,
-      submitdt, planpct, actpct, remarks
-    )
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-  `, [
-    con_no, rpt_no, periodfr, periodto,
-    submitdt, planpct, actpct, remarks ?? null
-  ]);
+  for (let attempt = 0; attempt < 3; attempt++) {
+    // report numbers count up within each contract
+    const [[{ last }]] = await pool.query(`
+      SELECT MAX(rpt_no) AS last
+      FROM progress
+      WHERE con_no = ?
+    `, [con_no]);
 
-  return result;
+    const rpt_no = (last ?? 0) + 1;
+
+    try {
+      const [result] = await pool.query(`
+        INSERT INTO progress (
+          con_no, rpt_no, periodfr, periodto,
+          submitdt, planpct, actpct, remarks
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      `, [
+        con_no, rpt_no, periodfr, periodto,
+        submitdt, planpct, actpct, remarks ?? null
+      ]);
+
+      return { ...result, rpt_no };
+    } catch (error) {
+      if (error.code !== 'ER_DUP_ENTRY' || attempt === 2) throw error;
+    }
+  }
 }
 
 export async function updateProgress(con_no, rpt_no, body) {

@@ -2,7 +2,7 @@
 
 const properties = {
   con_no:   { type: 'string', minLength: 1, maxLength: 24 },
-  rpt_no:   { type: 'string', minLength: 1, maxLength: 20 },
+  // rpt_no:   { type: 'string', minLength: 1, maxLength: 20 },
   periodfr: { type: 'string', format: 'date' },
   periodto: { type: 'string', format: 'date' },
   submitdt: { type: 'string', format: 'date' },
@@ -16,7 +16,7 @@ const { con_no, rpt_no, ...updateProperties } = properties;
 export const validateProgress = {
   body: {
     type: 'object',
-    required: ['con_no', 'rpt_no', 'periodfr', 'periodto', 'submitdt', 'planpct', 'actpct'],
+    required: ['con_no', 'periodfr', 'periodto', 'submitdt', 'planpct', 'actpct'],
     additionalProperties: false,
     properties
   }
