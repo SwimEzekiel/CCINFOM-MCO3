@@ -53,14 +53,14 @@ SELECT
 	COUNT(DISTINCT cor.act_no) AS Action_Count,
 	COUNT(DISTINCT i.insp_no) AS Originating_Routine_Inspection_Count
 FROM corrections cor
-INNER JOIN inspections i
+JOIN inspections i
 	ON i.insp_no = cor.insp_no
 	AND i.insptype = 'Routine'
-INNER JOIN routine_insp ri
+JOIN routine_insp ri
 	ON ri.insp_no = i.insp_no
-INNER JOIN contracts con
+JOIN contracts con
 	ON con.con_no = i.con_no
-INNER JOIN projects pr
+JOIN projects pr
 	ON pr.proj_no = con.proj_no
 LEFT JOIN ref_severity rs
 	ON rs.severity_code = cor.severity
