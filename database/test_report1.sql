@@ -23,5 +23,34 @@
     * projects
     * projects p LEFT JOIN contracts c ON p.proj_no = c.proj_no
     
+    WHERE awarddt BETWEEN ? AND ?
+    AND worktype = ?
+    AND muncode = (baka pwede magsubquery dito)
     
+    SELECT p.proj_no AS Project_Reference, 
+		   projname AS Project_Name,
+           worktype AS Work_Type, 
+           projstat AS Current_Status, 
+           budget AS Current_Budget,
+           COUNT(c.*) AS Award_Count,
+           COUNT(DISTINCT cont_no) AS Distinct_Contractors,
+           SUM(c.amount) AS Summed_Contract_Amounts
+
+	HAVING Award_Count > ? (cannot be negative)
+    
+    ORDER BY Award_Count DESC, Project_Reference
 */
+SELECT p.proj_no AS Project_Reference, 
+		projname AS Project_Name,
+		worktype AS Work_Type, 
+		projstat AS Current_Status, 
+		budget AS Current_Budget,
+		COUNT(c.*) AS Award_Count,
+		COUNT(DISTINCT cont_no) AS Distinct_Contractors,
+		SUM(c.amount) AS Summed_Contract_Amounts
+FROM  projects p LEFT JOIN contracts c ON p.proj_no = c.proj_no
+WHERE awarddt BETWEEN ? AND ?
+		AND worktype = ?
+		AND muncode = (baka pwede magsubquery dito)
+HAVING Award_Count > ? (cannot be negative)
+ORDER BY Award_Count DESC, Project_Reference

@@ -262,9 +262,10 @@ INSERT INTO inspections (insp_no, con_no, inspdate, insptype, insp_by, findings,
 
 -- ---------------------------------------------------------------------
 -- 8. Corrective actions
---    The DDL has no column linking an action to its originating routine
---    inspection, so the origin is documented in the comment on each row
---    (see the optional ALTER/UPDATE block at the end of this file).
+--    Each action is RAISED by one routine inspection: routine_insp.act_no
+--    points to it (the "origin INSP-xxx" comment on each row repeats that
+--    link). Verification visits later REFERENCE an existing action through
+--    verify_insp.act_no.
 --    Rules followed here:
 --      * Open / InProgress  : no done_dt, no close_dt
 --      * ReportedDone       : done_dt + response, no close_dt
@@ -324,7 +325,10 @@ INSERT INTO corrections (act_no, issue, due_date, done_dt, close_dt, response, s
  '2026-11-27', NULL, NULL, NULL, 'MIN', 'OP');
 
 -- ---------------------------------------------------------------------
--- 9. Routine inspection subtype (weather + access)
+-- 9. Routine inspection subtype (weather + access + the action it raised)
+--    act_no is the correction RAISED by that routine visit. It is NULL for
+--    routine visits that raised nothing (INSP-006, 012, 013, 021, 023, 028,
+--    034), so routine_insp.act_no must be NULLable in the DDL.
 -- ---------------------------------------------------------------------
 INSERT INTO routine_insp (insp_no, weather, access, act_no) VALUES
 ('INSP-001', 'O', 'Open',        'ACT-001'),
@@ -353,26 +357,27 @@ INSERT INTO routine_insp (insp_no, weather, access, act_no) VALUES
 
 -- ---------------------------------------------------------------------
 -- 10. Verification inspection subtype (action + evidence + verdict)
---     Every verification is on the same contract as the action's origin
---     inspection and is dated on or after that origin.
+--     Each verification REFERENCES a previously raised action. It is on the
+--     same contract as the action's originating routine inspection and is
+--     dated on or after that origin.
 --     ACT-002 : FurtherWork, then Satisfactory
 --     ACT-003 : NotVerified, then Satisfactory
 --     ACT-006 : FurtherWork only (re-reported done, not yet re-verified)
 --     ACT-013 : NotVerified only
 -- ---------------------------------------------------------------------
-INSERT INTO verify_insp (insp_no, evidref, verdict) VALUES
-('INSP-002', 'EV-2025-0722-A', 'SA'),  -- ACT-001
-('INSP-004', 'EV-2025-1219-B', 'FW'),  -- ACT-002
-('INSP-005', 'EV-2026-0116-A', 'SA'),  -- ACT-002
-('INSP-008', 'EV-2025-1009-A', 'NV'),  -- ACT-003
-('INSP-009', 'EV-2025-1028-C', 'SA'),  -- ACT-003
-('INSP-011', 'EV-2026-0225-A', 'SA'),  -- ACT-004
-('INSP-015', 'EV-2026-0310-A', 'SA'),  -- ACT-005
-('INSP-017', 'EV-2026-0902-A', 'FW'),  -- ACT-006
-('INSP-025', 'EV-2026-0311-B', 'SA'),  -- ACT-011
-('INSP-027', 'EV-2026-0909-A', 'SA'),  -- ACT-012
-('INSP-030', 'EV-2026-1008-A', 'NV'),  -- ACT-013
-('INSP-032', 'EV-2026-0715-A', 'SA');  -- ACT-014
+INSERT INTO verify_insp (insp_no, act_no, evidref, verdict) VALUES
+('INSP-002', 'ACT-001', 'EV-2025-0722-A', 'SA'),
+('INSP-004', 'ACT-002', 'EV-2025-1219-B', 'FW'),
+('INSP-005', 'ACT-002', 'EV-2026-0116-A', 'SA'),
+('INSP-008', 'ACT-003', 'EV-2025-1009-A', 'NV'),
+('INSP-009', 'ACT-003', 'EV-2025-1028-C', 'SA'),
+('INSP-011', 'ACT-004', 'EV-2026-0225-A', 'SA'),
+('INSP-015', 'ACT-005', 'EV-2026-0310-A', 'SA'),
+('INSP-017', 'ACT-006', 'EV-2026-0902-A', 'FW'),
+('INSP-025', 'ACT-011', 'EV-2026-0311-B', 'SA'),
+('INSP-027', 'ACT-012', 'EV-2026-0909-A', 'SA'),
+('INSP-030', 'ACT-013', 'EV-2026-1008-A', 'NV'),
+('INSP-032', 'ACT-014', 'EV-2026-0715-A', 'SA');
 
 COMMIT;
 

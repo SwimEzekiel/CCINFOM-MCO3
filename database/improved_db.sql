@@ -284,9 +284,10 @@ CREATE TABLE IF NOT EXISTS `G13_floodproj`.`routine_insp` (
   `insp_no` VARCHAR(24) NOT NULL,
   `weather` VARCHAR(1) NOT NULL,
   `access` ENUM("Open", "Restricted", "Unavailable") NOT NULL,
-  `act_no` VARCHAR(24) NOT NULL,
+  `act_no` VARCHAR(24) NULL,
   PRIMARY KEY (`insp_no`),
   INDEX `fk_routine_insp_ref_weather1_idx` (`weather` ASC) VISIBLE,
+  INDEX `fk_routine_insp_corrections1_idx` (`act_no` ASC) VISIBLE,
   CONSTRAINT `fk_routine_insp_inspections1`
     FOREIGN KEY (`insp_no`)
     REFERENCES `G13_floodproj`.`inspections` (`insp_no`)
@@ -297,7 +298,7 @@ CREATE TABLE IF NOT EXISTS `G13_floodproj`.`routine_insp` (
     REFERENCES `G13_floodproj`.`ref_weather` (`weather_code`)
     ON DELETE NO ACTION
     ON UPDATE NO ACTION,
-  CONSTRAINT `fk_verify_insp_corrections1`
+  CONSTRAINT `fk_routine_insp_corrections1`
     FOREIGN KEY (`act_no`)
     REFERENCES `G13_floodproj`.`corrections` (`act_no`)
     ON DELETE NO ACTION
@@ -323,6 +324,7 @@ CREATE TABLE IF NOT EXISTS `G13_floodproj`.`verify_insp` (
   `insp_no` VARCHAR(24) NOT NULL,
   `evidref` VARCHAR(60) NOT NULL,
   `verdict` VARCHAR(2) NOT NULL,
+  `act_no` VARCHAR(24) NOT NULL,
   PRIMARY KEY (`insp_no`),
   INDEX `fk_verify_insp_corrections1_idx` (`act_no` ASC) VISIBLE,
   INDEX `fk_verify_insp_ref_verdict1_idx` (`verdict` ASC) VISIBLE,
@@ -334,6 +336,11 @@ CREATE TABLE IF NOT EXISTS `G13_floodproj`.`verify_insp` (
   CONSTRAINT `fk_verify_insp_ref_verdict1`
     FOREIGN KEY (`verdict`)
     REFERENCES `G13_floodproj`.`ref_verdict` (`verdict_code`)
+    ON DELETE NO ACTION
+    ON UPDATE NO ACTION,
+  CONSTRAINT `fk_verify_insp_corrections1`
+    FOREIGN KEY (`act_no`)
+    REFERENCES `G13_floodproj`.`corrections` (`act_no`)
     ON DELETE NO ACTION
     ON UPDATE NO ACTION)
 ENGINE = InnoDB;
