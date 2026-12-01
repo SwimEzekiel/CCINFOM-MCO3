@@ -21,8 +21,8 @@
 /*
 	FROM WHICH TABLES
 	* corrections cor
-	* routine_insp ri
 	* inspections i
+	* routine_insp ri
 	* contracts con
 	* projects pr
 	* ref_severity rs (optional lookup for readable severity name)
@@ -51,16 +51,16 @@ SELECT
 	cor.actstat AS Action_State_Code,
 	rst.name AS Action_State_Name,
 	COUNT(DISTINCT cor.act_no) AS Action_Count,
-	COUNT(DISTINCT ri.insp_no) AS Originating_Routine_Inspection_Count
+	COUNT(DISTINCT i.insp_no) AS Originating_Routine_Inspection_Count
 FROM corrections cor
-JOIN routine_insp ri
-	ON ri.act_no = cor.act_no
-JOIN inspections i
-	ON i.insp_no = ri.insp_no
+INNER JOIN inspections i
+	ON i.insp_no = cor.insp_no
 	AND i.insptype = 'Routine'
-JOIN contracts con
+INNER JOIN routine_insp ri
+	ON ri.insp_no = i.insp_no
+INNER JOIN contracts con
 	ON con.con_no = i.con_no
-JOIN projects pr
+INNER JOIN projects pr
 	ON pr.proj_no = con.proj_no
 LEFT JOIN ref_severity rs
 	ON rs.severity_code = cor.severity
