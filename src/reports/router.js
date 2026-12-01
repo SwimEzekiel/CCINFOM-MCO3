@@ -1,7 +1,7 @@
 import { getReport1, getReport2, getReport3, getReport4 } from './service.js';
 
-import { awardReportColumns, correctionReportColumns } from '../config/columns.js';
-import { awardReportFilters, correctionReportFilters } from '../config/filters.js';
+import { awardReportColumns, correctionReportColumns, progressReportColumns } from '../config/columns.js';
+import { awardReportFilters, correctionReportFilters, progressReportFilters } from '../config/filters.js';
 
 export async function reportRoutes(app) {
   // GET: list projects with filters
@@ -36,7 +36,27 @@ export async function reportRoutes(app) {
   });
 
   app.get('/api/reports/3', async (request, reply) => {
+    const rows = await getReport3(request.query);
 
+    const response = {
+      header: {
+        title: 'Project Progress Reports',
+        description: 'Progress reports submitted within the selected period, including planned and actual accomplishment percentages.',
+        key: null,
+        editable: false,
+
+        emptyMessage:
+          'No progress reports matched your filters. Check the submission date range, ' +
+          'contract, project, contractor, and percentage ranges.',
+
+        columns: progressReportColumns,
+        fields: [],
+        filters: progressReportFilters,
+      },
+      body: rows
+    };
+
+    return reply.code(200).send(response);
   });
 
   app.get('/api/reports/4', async (request, reply) => {

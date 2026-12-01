@@ -460,6 +460,69 @@ export const awardReportFilters = {
   }
 };
 
+export const progressReportFilters = {
+  dateFrom: {
+    column: 'p.submitdt',
+    label: 'Submission Date From',
+    type: 'date',
+    required: true
+  },
+  dateTo: {
+    column: 'p.submitdt',
+    label: 'Submission Date To',
+    type: 'date',
+    required: true
+  },
+  con_no: {
+    column: 'p.con_no',
+    label: 'Contract Reference',
+    type: 'number'
+  },
+  rpt_no: {
+    column: 'p.rpt_no',
+    label: 'Report Reference',
+    type: 'number'
+  },
+  proj_no: {
+    column: 'pr.proj_no',
+    label: 'Project Reference',
+    type: 'number'
+  },
+  cont_no: {
+    column: 'ct.cont_no',
+    label: 'Contractor Reference',
+    type: 'number'
+  },
+  minPlan: {
+    column: 'p.planpct',
+    label: 'Minimum Planned Percentage',
+    type: 'number',
+    min: 0,
+    max: 100
+  },
+  maxPlan: {
+    column: 'p.planpct',
+    label: 'Maximum Planned Percentage',
+    type: 'number',
+    min: 0,
+    max: 100
+  },
+  minActual: {
+    column: 'p.actpct',
+    label: 'Minimum Actual Percentage',
+    type: 'number',
+    min: 0,
+    max: 100
+  },
+  maxActual: {
+    column: 'p.actpct',
+    label: 'Maximum Actual Percentage',
+    type: 'number',
+    min: 0,
+    max: 100
+  }
+};
+
 export const correctionReportFilters = {
   dateFrom: {
     column: 'i.inspdate',

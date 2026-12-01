@@ -33,10 +33,85 @@ export async function getReport2(values) {
   return rows;
 }
 
-export async function getReport3(values) {
-  const [rows] = await pool.query(`
+// values = [dateFrom, dateTo, con_no, rpt_no, proj_no, cont_no,
+//           minPlan, maxPlan, minActual, maxActual]
 
- `, values);
+export async function getReport3({
+  dateFrom = '1000-01-01',
+  dateTo = '9999-12-31',
+  con_no = null,
+  rpt_no = null,
+  proj_no = null,
+  cont_no = null,
+  minPlan = null,
+  maxPlan = null,
+  minActual = null,
+  maxActual = null
+}) {
+  const values = [
+    dateFrom,
+    dateTo,
+    con_no, con_no,
+    rpt_no, rpt_no,
+    proj_no, proj_no,
+    cont_no, cont_no,
+    minPlan, minPlan,
+    maxPlan, maxPlan,
+    minActual, minActual,
+    maxActual, maxActual
+  ];
+
+  const [rows] = await pool.query(`
+    SELECT
+        p.con_no AS Contract_Reference,
+        p.rpt_no AS Report_Reference,
+
+        pr.proj_no AS Project_Reference,
+        pr.projname AS Project_Name,
+
+        ct.contname AS Contractor,
+
+        p.periodfr AS Reporting_Period_From,
+        p.periodto AS Reporting_Period_To,
+        p.submitdt AS Submission_Date,
+
+        p.planpct AS Planned_Percentage,
+        p.actpct AS Actual_Percentage,
+
+        (p.actpct - p.planpct) AS Planned_Difference,
+
+        p.remarks AS Remarks
+
+    FROM progress p
+
+    INNER JOIN contracts c
+        ON p.con_no = c.con_no
+
+    INNER JOIN projects pr
+        ON c.proj_no = pr.proj_no
+
+    INNER JOIN contractors ct
+        ON c.cont_no = ct.cont_no
+
+    WHERE
+        p.submitdt BETWEEN ? AND ?
+
+        AND (? IS NULL OR p.con_no = ?)
+        AND (? IS NULL OR p.rpt_no = ?)
+        AND (? IS NULL OR pr.proj_no = ?)
+        AND (? IS NULL OR ct.cont_no = ?)
+
+        AND (? IS NULL OR p.planpct >= ?)
+        AND (? IS NULL OR p.planpct <= ?)
+
+        AND (? IS NULL OR p.actpct >= ?)
+        AND (? IS NULL OR p.actpct <= ?)
+
+    ORDER BY
+        p.submitdt DESC,
+        p.con_no ASC,
+        p.rpt_no ASC
+  `, values);
 
   return rows;
 }

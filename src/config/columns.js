@@ -107,6 +107,23 @@ export const awardReportColumns = [
 ];
 
 
+export const progressReportColumns = [
+  { key: 'Contract_Reference',       label: 'Contract Reference' },
+  { key: 'Report_Reference',         label: 'Report Reference' },
+  { key: 'Project_Reference',        label: 'Project Reference' },
+  { key: 'Project_Name',             label: 'Project Name' },
+  { key: 'Contractor',               label: 'Contractor' },
+  { key: 'Reporting_Period_From',    label: 'Period From',             type: 'date' },
+  { key: 'Reporting_Period_To',      label: 'Period To',               type: 'date' },
+  { key: 'Submission_Date',          label: 'Submission Date',         type: 'date' },
+  { key: 'Planned_Percentage',       label: 'Planned (%)',             type: 'number' },
+  { key: 'Actual_Percentage',        label: 'Actual (%)',              type: 'number' },
+  { key: 'Planned_Difference',       label: 'Difference (%)',          type: 'number' },
+  { key: 'Remarks',                  label: 'Remarks' }
+];
+
+
+
 // Report 4: Routine Inspection Corrections
 // Keys match the aliases returned by getReport4().
 
