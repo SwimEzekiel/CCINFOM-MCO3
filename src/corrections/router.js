@@ -15,7 +15,7 @@ export async function correctionRoutes(app) {
       header: {
         title: 'Corrections',
         description: 'Corrective actions',
-        key: 'correction_no',
+        key: 'act_no',
         editable: true,
 
         columns: correctionColumns,
@@ -24,6 +24,8 @@ export async function correctionRoutes(app) {
       },
       body: rows
     };
+
+    // console.log(response);
 
     return reply.code(200).send(response);
   });

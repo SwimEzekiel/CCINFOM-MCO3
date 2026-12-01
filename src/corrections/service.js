@@ -23,7 +23,7 @@ export async function getAllCorrections(query = {}) {
   const [rows] = await pool.query(`
     SELECT
       cor.issue,
-      cor.act_no AS correction_no,
+      cor.act_no,
       DATE_FORMAT(cor.due_date, '%b %e, %Y') AS due_date,
       DATE_FORMAT(cor.done_dt, '%b %e, %Y') AS completed_date,
       DATE_FORMAT(cor.close_dt, '%b %e, %Y') AS closed_date,
@@ -47,11 +47,8 @@ export async function getAllCorrections(query = {}) {
     LEFT JOIN routine_insp ri
       ON cor.act_no = ri.act_no
 
-    LEFT JOIN verify_insp vi
-      ON cor.act_no = vi.act_no
-
     LEFT JOIN inspections i
-      ON i.insp_no = COALESCE(ri.insp_no, vi.insp_no)
+      ON i.insp_no = ri.insp_no
 
     LEFT JOIN contracts con
       ON i.con_no = con.con_no
@@ -66,7 +63,6 @@ export async function getAllCorrections(query = {}) {
 
   return rows;
 }
-
 export async function getCorrection(id) {
   const [rows] = await pool.query(
     `SELECT *

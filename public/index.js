@@ -124,6 +124,10 @@ document.addEventListener('alpine:init', () => {
         };
 
         this.items = payload.body || [];
+        {/* console.log('Loaded tab:', this.activeTab.name);
+        console.log('Header:', this.header);
+        console.log('Items:', this.items.length);
+        console.log('Items:', this.items);*/}
 
         await this.loadLookups();
       } catch (error) {
@@ -142,13 +146,17 @@ document.addEventListener('alpine:init', () => {
     },
 
     recordId(item) {
-      if (item?.id !== undefined) return item.id;
-
       const keys = Array.isArray(this.header.key)
         ? this.header.key
         : [this.header.key];
 
-      return keys.map(key => item?.[key]);
+      const values = keys.map(key => item?.[key]);
+
+      if (values.some(value => value === undefined || value === null || value === '')) {
+        return null;
+      }
+
+      return values.length === 1 ? values[0] : values;
     },
 
     recordUrl(id) {

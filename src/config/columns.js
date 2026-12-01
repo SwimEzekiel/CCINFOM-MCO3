@@ -21,7 +21,7 @@ export const contractorColumns = [
   { key: 'contractor_no', label: 'Contractor Reference' },
   { key: 'registration_reference', label: 'Registration Reference' },
   { key: 'address', label: 'Address' },
-  { key: 'contact_person', label: 'Contact Person' },
+  { key: 'contact', label: 'Contact Person' },
   { key: 'phone', label: 'Phone' },
   { key: 'registration_date', label: 'Registration Date' },
   { key: 'municipality', label: 'Municipality' }
@@ -70,14 +70,14 @@ export const inspectionColumns = [
   { key: 'verified_progress', label: 'Verified Progress' },
   { key: 'weather', label: 'Weather' },
   { key: 'site_access', label: 'Site Access' },
-  { key: 'correction_no', label: 'Corrective Action Reference' },
+  { key: 'act_no', label: 'Corrective Action Reference' },
   { key: 'verdict', label: 'Verdict' },
   { key: 'evidence_reference', label: 'Evidence Reference' }
 ];
 
 export const correctionColumns = [
   { key: 'issue', label: 'Issue' },
-  { key: 'correction_no', label: 'Corrective Action Reference' },
+  { key: 'act_no', label: 'Corrective Action Reference' },
   { key: 'due_date', label: 'Due Date' },
   { key: 'completed_date', label: 'Date Completed' },
   { key: 'closed_date', label: 'Date Closed' },
@@ -136,9 +136,9 @@ export const progressReportColumns = [
 // Report 4: Routine Inspection Corrections
 
 export const correctionReportColumns = [
+  { key: 'Project_Name',                         label: 'Project Name' },
   { key: 'Contract_Reference',                   label: 'Contract Reference' },
   { key: 'Project_Reference',                    label: 'Project Reference' },
-  { key: 'Project_Name',                         label: 'Project Name' },
   { key: 'Severity_Code',                        label: 'Severity Code' },
   { key: 'Severity_Name',                        label: 'Severity' },
   { key: 'Action_State_Code',                    label: 'Action State Code' },
