@@ -201,7 +201,6 @@ export async function getReport3({
 }
 
 // values = [dateFrom, dateTo, con_no, proj_no, severity, actstat, minActions]
-// values = [dateFrom, dateTo, con_no, proj_no, severity, actstat, minActions]
 export async function getReport4({
   dateFrom = '1000-01-01',
   dateTo = '9999-12-31',
@@ -238,12 +237,12 @@ export async function getReport4({
 
     FROM corrections cor
 
-    JOIN inspections i
-        ON i.insp_no = cor.insp_no
-        AND i.insptype = 'Routine'
-
     JOIN routine_insp ri
-        ON ri.insp_no = i.insp_no
+        ON ri.act_no = cor.act_no
+
+    JOIN inspections i
+        ON i.insp_no = ri.insp_no
+        AND i.insptype = 'Routine'
 
     JOIN contracts con
         ON con.con_no = i.con_no
