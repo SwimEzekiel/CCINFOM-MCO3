@@ -23,11 +23,11 @@ export async function getReport1({
         p.projname AS Project_Name,
         p.worktype AS Work_Type,
         r.name AS Current_Status,
-        p.budget AS Current_Budget,
+        FORMAT(p.budget, "N2") AS Current_Budget,
 
         COUNT(c.con_no) AS Award_Count,
         COUNT(DISTINCT c.cont_no) AS Distinct_Contractors,
-        COALESCE(SUM(c.amount), 0.00) AS Summed_Contract_Amounts
+        FORMAT(COALESCE(SUM(c.amount), 0.00), "N2") AS Summed_Contract_Amounts
 
     FROM projects p
 
@@ -85,7 +85,7 @@ export async function getReport2({
 
         COUNT(cn.con_no) AS Contract_Count,
         COUNT(DISTINCT cn.proj_no) AS Distinct_Project_Count,
-        COALESCE(SUM(cn.amount), 0.00) AS Total_Awarded_Pesos
+        FORMAT(COALESCE(SUM(cn.amount), 0.00), "N2") AS Total_Awarded_Pesos
 
     FROM contractors co
 
