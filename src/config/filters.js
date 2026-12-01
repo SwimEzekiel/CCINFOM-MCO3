@@ -464,35 +464,30 @@ export const awardReportFilters = {
 
 // report 2
 
-export const contractorReportFilters = {
+export const contractorAwardFilters = {
   dateFrom: {
-    column: 'con.awarddt',
+    column: 'cn.awarddt',
     label: 'Award Date From',
     type: 'date'
   },
   dateTo: {
-    column: 'con.awarddt',
+    column: 'cn.awarddt',
     label: 'Award Date To',
     type: 'date'
   },
-  regDateTo: {
-    column: 'c.regdate',
-    label: 'Registration Date Until',
-    type: 'date'
-  },
   cont_no: {
-    column: 'c.cont_no',
+    column: 'co.cont_no',
     label: 'Contractor',
     type: 'select',
     optionsSource: '/api/lookups/contractors'
   },
   contname: {
-    column: 'c.contname',
+    column: 'co.contname',
     label: 'Contractor Name',
     type: 'text'
   },
   muncode: {
-    column: 'c.muncode',
+    column: 'co.muncode',
     label: 'Municipality',
     type: 'select',
     optionsSource: '/api/lookups/municipalities'

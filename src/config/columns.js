@@ -106,15 +106,18 @@ export const awardReportColumns = [
   { key: 'Summed_Contract_Amounts',  label: 'Total Contract Amount (PHP)', type: 'currency' }
 ];
 
-export const contractorReportColumns = [
-  { key: 'Contractor_Name',         label: 'Contractor Name' },
-  { key: 'Contractor_Reference',    label: 'Contractor Reference' },
-  { key: 'Municipality_Code',       label: 'Municipality Code' },
-  { key: 'Municipality_Name',       label: 'Municipality' },
-  { key: 'Contract_Count',          label: 'Contract Count',              type: 'integer' },
-  { key: 'Distinct_Project_Count',  label: 'Distinct Project Count',      type: 'integer' },
-  { key: 'Total_Awarded_Amount',    label: 'Total Awarded Amount (PHP)',  type: 'currency' }
+// Report 2
+
+export const contractorAwardColumns = [
+  { key: 'Contractor_Reference',   label: 'Contractor Reference' },
+  { key: 'Current_Name',           label: 'Contractor Name' },
+  { key: 'Current_Municipality',   label: 'Municipality' },
+  { key: 'Contract_Count',         label: 'Contract Count',             type: 'integer' },
+  { key: 'Distinct_Project_Count', label: 'Distinct Project Count',     type: 'integer' },
+  { key: 'Total_Awarded_Pesos',    label: 'Total Awarded Amount (PHP)', type: 'currency' }
 ];
+
+// Report 3
 
 export const progressReportColumns = [
   { key: 'Project_Name',             label: 'Project Name' },
@@ -130,8 +133,6 @@ export const progressReportColumns = [
   { key: 'Planned_Difference',       label: 'Difference (%)',          type: 'number' },
   { key: 'Remarks',                  label: 'Remarks' }
 ];
-
-
 
 // Report 4: Routine Inspection Corrections
 // Keys match the aliases returned by getReport4().

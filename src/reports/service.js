@@ -25,11 +25,10 @@ export async function getReport1({ dateFrom, dateTo, worktype = null, minaward =
   return rows;
 }
 
-// values = [dateFrom, dateTo, regDateTo, cont_no, contname, muncode, minContracts]
+// values = [dateFrom, dateTo, cont_no, contname, muncode, minContracts]
 export async function getReport2({
   dateFrom = '1000-01-01',
   dateTo = '9999-12-31',
-  regDateTo = '9999-12-31',
   cont_no = null,
   contname = null,
   muncode = null,
@@ -38,44 +37,40 @@ export async function getReport2({
   const values = [
     dateFrom,
     dateTo,
-    regDateTo,
-    cont_no,
-    contname,
-    muncode,
+    cont_no, cont_no,
+    contname, contname,
+    muncode, muncode,
     minContracts
   ];
 
   const [rows] = await pool.query(`
     SELECT
-        c.cont_no AS Contractor_Reference,
-        c.contname AS Contractor_Name,
-        c.muncode AS Municipality_Code,
-        m.mun_name AS Municipality_Name,
+        co.cont_no AS Contractor_Reference,
+        co.contname AS Current_Name,
+        m.mun_name AS Current_Municipality,
 
-        COUNT(con.con_no) AS Contract_Count,
-        COUNT(DISTINCT con.proj_no) AS Distinct_Project_Count,
-        COALESCE(SUM(con.amount), 0.00) AS Total_Awarded_Amount
+        COUNT(cn.con_no) AS Contract_Count,
+        COUNT(DISTINCT cn.proj_no) AS Distinct_Project_Count,
+        COALESCE(SUM(cn.amount), 0.00) AS Total_Awarded_Pesos
 
-    FROM contractors c
+    FROM contractors co
+
+    INNER JOIN contracts cn
+        ON co.cont_no = cn.cont_no
 
     INNER JOIN municipalities m
-        ON m.muncode = c.muncode
-
-    LEFT JOIN contracts con
-        ON con.cont_no = c.cont_no
-        AND con.awarddt BETWEEN ? AND ?
+        ON co.muncode = m.muncode
 
     WHERE
-        c.regdate <= ?
+        cn.awarddt BETWEEN ? AND ?
 
-        AND (? IS NULL OR c.cont_no = ?)
-        AND (? IS NULL OR c.contname LIKE CONCAT('%', ?, '%'))
-        AND (? IS NULL OR c.muncode = ?)
+        AND (? IS NULL OR co.cont_no = ?)
+        AND (? IS NULL OR co.contname = ?)
+        AND (? IS NULL OR co.muncode = ?)
 
     GROUP BY
-        c.cont_no,
-        c.contname,
-        c.muncode,
+        co.cont_no,
+        co.contname,
         m.mun_name
 
     HAVING Contract_Count >= ?
@@ -83,15 +78,7 @@ export async function getReport2({
     ORDER BY
         Contract_Count DESC,
         Contractor_Reference ASC
-  `, [
-    dateFrom,
-    dateTo,
-    regDateTo,
-    cont_no, cont_no,
-    contname, contname,
-    muncode, muncode,
-    minContracts
-  ]);
+  `, values);
 
   return rows;
 }
