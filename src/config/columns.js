@@ -96,16 +96,15 @@ export const correctionColumns = [
 // Report 1: Project Contract Awards
 
 export const awardReportColumns = [
-  { key: 'Project_Name',             label: 'Project Name' },
-  { key: 'Project_Reference',        label: 'Project Reference' },
-  { key: 'Work_Type',                label: 'Work Type' },
-  { key: 'Current_Status',           label: 'Current Status' },
-  { key: 'Current_Budget',           label: 'Current Budget (PHP)',        type: 'currency' },
-  { key: 'Award_Count',              label: 'Award Count',                 type: 'integer' },
-  { key: 'Distinct_Contractors',     label: 'Distinct Contractors',        type: 'integer' },
-  { key: 'Summed_Contract_Amounts',  label: 'Total Contract Amount (PHP)', type: 'currency' }
+  { key: 'Project_Name',              label: 'Project Name' },
+  { key: 'Project_Reference',         label: 'Project Reference' },
+  { key: 'Work_Type',                 label: 'Work Type' },
+  { key: 'Current_Status',            label: 'Current Status' },
+  { key: 'Current_Budget',            label: 'Current Budget (PHP)',        type: 'currency' },
+  { key: 'Award_Count',               label: 'Award Count',                 type: 'integer' },
+  { key: 'Distinct_Contractors',      label: 'Distinct Contractors',        type: 'integer' },
+  { key: 'Summed_Contract_Amounts',   label: 'Total Contract Amount (PHP)', type: 'currency' }
 ];
-
 // Report 2
 
 export const contractorAwardColumns = [

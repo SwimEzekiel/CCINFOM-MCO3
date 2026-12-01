@@ -1,25 +1,59 @@
 import { pool } from '../db.js';
 
 // values = [dateFrom, dateTo, worktype, minAward]
-export async function getReport1({ dateFrom, dateTo, worktype = null, minaward = 0 }) {
-  const values = [dateFrom, dateTo, worktype, minaward];
+// values = [dateFrom, dateTo, worktype, muncode, minAward]
+export async function getReport1({
+  dateFrom = '1000-01-01',
+  dateTo = '9999-12-31',
+  worktype = null,
+  muncode = null,
+  minAward = 0
+} = {}) {
+  const values = [
+    dateFrom,
+    dateTo,
+    worktype, worktype,
+    muncode, muncode,
+    minAward
+  ];
 
   const [rows] = await pool.query(`
-    SELECT p.proj_no AS Project_Reference,
+    SELECT
+        p.proj_no AS Project_Reference,
         p.projname AS Project_Name,
         p.worktype AS Work_Type,
-        p.projstat AS Current_Status,
+        r.name AS Current_Status,
         p.budget AS Current_Budget,
+
         COUNT(c.con_no) AS Award_Count,
         COUNT(DISTINCT c.cont_no) AS Distinct_Contractors,
-        COALESCE(SUM(c.amount), 0) AS Summed_Contract_Amounts
-    FROM projects p LEFT JOIN contracts c ON p.proj_no = c.proj_no
+        COALESCE(SUM(c.amount), 0.00) AS Summed_Contract_Amounts
+
+    FROM projects p
+
+    LEFT JOIN contracts c
+        ON p.proj_no = c.proj_no
         AND c.awarddt BETWEEN ? AND ?
-    WHERE p.worktype = COALESCE(?, p.worktype)
-        -- AND p.muncode = (subquery goes here)
-    GROUP BY p.proj_no, p.projname, p.worktype, p.projstat, p.budget
+
+    INNER JOIN ref_projstat r
+        ON r.projstat_code = p.projstat
+
+    WHERE
+        (? IS NULL OR p.worktype = ?)
+        AND (? IS NULL OR p.muncode = ?)
+
+    GROUP BY
+        p.proj_no,
+        p.projname,
+        p.worktype,
+        r.name,
+        p.budget
+
     HAVING Award_Count >= ?
-    ORDER BY Award_Count DESC, Project_Reference
+
+    ORDER BY
+        Award_Count DESC,
+        Project_Reference ASC
   `, values);
 
   return rows;

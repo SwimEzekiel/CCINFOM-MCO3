@@ -436,29 +436,31 @@ export const awardReportFilters = {
   dateFrom: {
     column: 'c.awarddt',
     label: 'Award Date From',
-    type: 'date',
-    required: true
+    type: 'date'
   },
   dateTo: {
     column: 'c.awarddt',
     label: 'Award Date To',
-    type: 'date',
-    required: true
+    type: 'date'
   },
   worktype: {
     column: 'p.worktype',
     label: 'Work Type',
     type: 'select',
-    options: ['Drainage', 'Riverbank', 'Dike', 'Dredging'],
-    required: true
+    options: ['Drainage', 'Riverbank', 'Dike', 'Dredging']
   },
-  minaward: {
+  muncode: {
+    column: 'p.muncode',
+    label: 'Municipality',
+    type: 'select',
+    optionsSource: '/api/lookups/municipalities'
+  },
+  minAward: {
     column: 'Award_Count',
     label: 'Minimum Award Count',
     type: 'number',
     min: 0,
-    default: 0,
-    required: true
+    default: 0
   }
 };
 

@@ -11,19 +11,17 @@ export async function reportRoutes(app) {
     const response = {
       header: {
         title: 'Project Contract Awards',
-        description: 'Approved projects with the contracts awarded in the selected period.',
-        key: 'project_no',
+        description: 'Projects and their awarded contracts within the selected period, including contractor counts and total awarded amounts.',
+        key: 'Project_Reference',
         editable: false,
 
         emptyMessage:
-          'No approved projects matched your filters. Check that the award date range is ' +
-          'correct, that projects were approved on or before the end date, and whether the ' +
-          'minimum award count is excluding projects with fewer awards (set it to 0 to ' +
-          'include approved projects with no awards in the period).',
+          'No projects matched your filters. Check the award date range, work type, ' +
+          'municipality, and minimum award count.',
 
         columns: awardReportColumns,
         fields: [],
-        filters: awardReportFilters,
+        filters: awardReportFilters
       },
       body: rows
     };

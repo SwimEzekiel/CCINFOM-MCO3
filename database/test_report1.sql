@@ -44,10 +44,10 @@
 */
 SELECT  p.proj_no AS Project_Reference,
 		projname AS Project_Name,
-		worktype AS Work_Type, 
-		r.name AS Current_Status, 
-		budget AS Current_Budget, 
-        COUNT(c.con_no) AS Award_Count,
+		worktype AS Work_Type,
+		r.name AS Current_Status,
+		budget AS Current_Budget,
+    COUNT(c.con_no) AS Award_Count,
 		COUNT(DISTINCT cont_no) AS Distinct_Contractors,
 		SUM(amount) AS Summed_Contract_Amounts
 FROM  projects p LEFT JOIN contracts c ON p.proj_no = c.proj_no
