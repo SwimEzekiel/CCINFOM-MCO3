@@ -2,27 +2,9 @@ import Alpine from 'https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/module.esm
 
 import { EMPTY_HEADER, TABS } from './config.js';
 import { request } from './api.js';
-import { optionValue, optionLabel, displayValue, money } from './helpers.js';
+import { optionValue, optionLabel, displayValue, fieldVisible, normalizeFilters, normalizeOptions, buildQueryString } from './helpers.js';
 
 window.Alpine = Alpine;
-
-// The API may send filters as { key: {...} } or as an array; always work with an array.
-function normalizeFilters(filters) {
-  if (Array.isArray(filters)) {
-    return filters;
-  }
-
-  return Object.entries(filters || {}).map(([key, filter]) => ({ key, ...filter }));
-}
-
-// A lookup endpoint may return [...], { options: [...] }, { body: [...] } or { data: [...] }.
-function normalizeOptions(payload) {
-  if (Array.isArray(payload)) {
-    return payload;
-  }
-
-  return payload?.options ?? payload?.body ?? payload?.data ?? [];
-}
 
 document.addEventListener('alpine:init', () => {
 
@@ -55,7 +37,6 @@ document.addEventListener('alpine:init', () => {
     optionValue,
     optionLabel,
     displayValue,
-    money,
 
     // set initial tab to /projects
     async init() {
@@ -129,18 +110,9 @@ document.addEventListener('alpine:init', () => {
       this.error = '';
 
       try {
-        const params = new URLSearchParams();
-
-        // set corresponding filters
-        Object.entries(this.filterValues).forEach(([key, value]) => {
-          if (value !== '' && value !== null && value !== undefined) {
-            params.set(key, value);
-          }
-        });
-
-        // make query string and then await request
-        const queryString = params.size ? '?' + params.toString() : '';
-        const payload = await request(this.activeTab.route + queryString);
+        const payload = await request(
+          this.activeTab.route + buildQueryString(this.filterValues)
+        );
 
         // set header and items (labels now come straight from the API)
         this.header = {
@@ -285,22 +257,9 @@ document.addEventListener('alpine:init', () => {
       }
     },
 
-    //
     fieldVisible(field) {
-      if (!field.showWhen) {
-        return true;
-      }
-
-      return Object.entries(field.showWhen).every(([key, expectedValue]) => {
-        return String(this.form[key] || '') === String(expectedValue);
-      });
+      return fieldVisible(field, this.form);
     },
-
-    // text shown in a table cell (formats money columns, otherwise plain text)
-    cellText(item, column) {
-      const value = item?.[column.key];
-      return column.type === 'money' ? this.money(value) : this.displayValue(value);
-    }
   }));
 });
 

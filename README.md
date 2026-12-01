@@ -25,6 +25,8 @@ npm run dev
 
 ## Architecture
 
+**Back-end**
+
 This project follows an app-based architecture. Each tab/module gets its own directory with corresponding validator, router, and serivce modules.
 Special modules are in `/utils` and `/config` where the "hard-coded" stuff lays.
 
@@ -36,27 +38,40 @@ Queries are all stored in service modules. Routers generally have the same struc
 Responses follow this general JSON format:
 ```json
 {
-  // metadata and pertinent information 
+  /* metadata and pertinent information */
   header: { 
-    // title of the table
+    /* title of the table */
     title: 'Projects', 
-    // description of the table 
+    /* description of the table  */
     description: 'Infrastructure projects', 
-    // main key for table values 
+    /* main key for table values */
     key: 'project_name',
-    // editability 
+    /* editability */
     editable: true, 
-    // columns and their corresponding readable labels
+    /* columns and their corresponding readable labels */
     columns: projectColumns, 
-    // input fields and their corresponding readable labels and input types
+    /* input fields and their corresponding readable labels and input types */
     fields: projectFields,   
-    // filter input fields and their corresponding readable labels and input types
+    /* filter input fields and their corresponding readable labels and input types */
     filters: projectFilters, 
   },
-  // main content or rows of the table
+  /* main content or rows of the table */
   body: rows
 };
 ```
+
+**Front-end**
+
+The front-end uses AlpineJS for reactivity and DaisyUI for the components. Aside from that, everything else is just raw HTML and JavaScript.
+
+The root directory sends over `index.html` which in turn makes the request for `index.js`. `index.js` is used as an ES Module and also requests the other modules `api.js`, `config.js`, and `helpers.js`.
+
+- `api.js`: Contains a wrapper function for HTTP requests which sends and accepts only `application/json`.
+- `config.js`: Stores the tabs as well as their corresponding API routes.
+- `helpers.js`: Utility functions either called inside `index.js` or `index.html`
+- `index.js`: Where the UI state and necessary functions are stored. Used for dynamically swapping out page contents.
+
+Libraries AlpineJS, DaisyUI, and TailwindCSS are loaded as CDNs.
 
 ---
 
