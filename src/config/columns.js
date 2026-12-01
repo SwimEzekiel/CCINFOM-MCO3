@@ -89,3 +89,52 @@ export const correctionColumns = [
   { key: 'project_name', label: 'Project Name' },
   { key: 'contract_no', label: 'Contract Reference' }
 ];
+
+
+// ---------------------- REPORTS
+
+// Report 1: Project Contract Awards
+
+export const awardReportColumns = [
+  { key: 'Project_Name',             label: 'Project Name' },
+  { key: 'Project_Reference',        label: 'Project Reference' },
+  { key: 'Work_Type',                label: 'Work Type' },
+  { key: 'Current_Status',           label: 'Current Status' },
+  { key: 'Current_Budget',           label: 'Current Budget (PHP)',        type: 'currency' },
+  { key: 'Award_Count',              label: 'Award Count',                 type: 'integer' },
+  { key: 'Distinct_Contractors',     label: 'Distinct Contractors',        type: 'integer' },
+  { key: 'Summed_Contract_Amounts',  label: 'Total Contract Amount (PHP)', type: 'currency' }
+];
+
+
+export const progressReportColumns = [
+  { key: 'Contract_Reference',       label: 'Contract Reference' },
+  { key: 'Report_Reference',         label: 'Report Reference' },
+  { key: 'Project_Reference',        label: 'Project Reference' },
+  { key: 'Project_Name',             label: 'Project Name' },
+  { key: 'Contractor',               label: 'Contractor' },
+  { key: 'Reporting_Period_From',    label: 'Period From',             type: 'date' },
+  { key: 'Reporting_Period_To',      label: 'Period To',               type: 'date' },
+  { key: 'Submission_Date',          label: 'Submission Date',         type: 'date' },
+  { key: 'Planned_Percentage',       label: 'Planned (%)',             type: 'number' },
+  { key: 'Actual_Percentage',        label: 'Actual (%)',              type: 'number' },
+  { key: 'Planned_Difference',       label: 'Difference (%)',          type: 'number' },
+  { key: 'Remarks',                  label: 'Remarks' }
+];
+
+
+
+// Report 4: Routine Inspection Corrections
+// Keys match the aliases returned by getReport4().
+
+export const correctionReportColumns = [
+  { key: 'contract_no',                    label: 'Contract Reference' },
+  { key: 'project_no',                     label: 'Project Reference' },
+  { key: 'project_name',                   label: 'Project Name' },
+  { key: 'severity_code',                  label: 'Severity Code' },
+  { key: 'severity_name',                  label: 'Severity' },
+  { key: 'action_state_code',              label: 'Action State Code' },
+  { key: 'action_state_name',              label: 'Action State' },
+  { key: 'action_count',                   label: 'Corrective Actions',        type: 'integer' },
+  { key: 'originating_routine_insp_count', label: 'Originating Routine Inspections', type: 'integer' }
+];

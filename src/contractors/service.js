@@ -25,7 +25,7 @@ export async function getAllContractors(query = {}) {
     SELECT *
     FROM contractors
     ${where}
-    ORDER BY regdate DESC, cont_no ASC
+    ORDER BY contname DESC, regdate DESC, cont_no ASC
   `, values);
 
   return rows;

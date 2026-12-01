@@ -48,7 +48,7 @@ export async function getAllProjects(query = {}) {
     JOIN provinces ON projects.provcode = provinces.provcode
 
     ${where}
-    ORDER BY projects.apprdate DESC, projects.proj_no ASC
+    ORDER BY projects.projname DESC, projects.apprdate DESC, projects.proj_no ASC
   `, values);
 
   return rows;

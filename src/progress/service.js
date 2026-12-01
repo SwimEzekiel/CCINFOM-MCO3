@@ -115,7 +115,7 @@ export async function updateProgress(con_no, rpt_no, body) {
 
 export async function deleteProgress(con_no, rpt_no) {
   const [result] = await pool.query(
-    'DELETE FROM progress WHERE con_no = ? AND rpt_no = ?',
+    'DELETE FROM progress WHERE (con_no, rpt_no) = (?, ?)',
     [con_no, rpt_no]
   );
 
