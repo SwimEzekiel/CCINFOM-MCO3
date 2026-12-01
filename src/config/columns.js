@@ -134,16 +134,15 @@ export const progressReportColumns = [
 ];
 
 // Report 4: Routine Inspection Corrections
-// Keys match the aliases returned by getReport4().
 
 export const correctionReportColumns = [
-  { key: 'Project_Name',                        label: 'Project Name' },
-  { key: 'Contract_Reference',                  label: 'Contract Reference' },
-  { key: 'Project_Reference',                   label: 'Project Reference' },
-  { key: 'Severity_Code',                       label: 'Severity Code' },
-  { key: 'Severity_Name',                       label: 'Severity' },
-  { key: 'Action_State_Code',                   label: 'Action State Code' },
-  { key: 'Action_State_Name',                   label: 'Action State' },
-  { key: 'Action_Count',                        label: 'Action Count',                       type: 'integer' },
-  { key: 'Originating_Routine_Inspection_Count', label: 'Originating Routine Inspections',   type: 'integer' }
+  { key: 'Contract_Reference',                   label: 'Contract Reference' },
+  { key: 'Project_Reference',                    label: 'Project Reference' },
+  { key: 'Project_Name',                         label: 'Project Name' },
+  { key: 'Severity_Code',                        label: 'Severity Code' },
+  { key: 'Severity_Name',                        label: 'Severity' },
+  { key: 'Action_State_Code',                    label: 'Action State Code' },
+  { key: 'Action_State_Name',                    label: 'Action State' },
+  { key: 'Action_Count',                         label: 'Action Count',                      type: 'integer' },
+  { key: 'Originating_Routine_Inspection_Count', label: 'Originating Routine Inspections',  type: 'integer' }
 ];

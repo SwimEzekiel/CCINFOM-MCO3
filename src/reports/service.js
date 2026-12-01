@@ -35,7 +35,7 @@ export async function getReport1({
         ON p.proj_no = c.proj_no
         AND c.awarddt BETWEEN ? AND ?
 
-    INNER JOIN ref_projstat r
+    JOIN ref_projstat r
         ON r.projstat_code = p.projstat
 
     WHERE
@@ -89,10 +89,10 @@ export async function getReport2({
 
     FROM contractors co
 
-    INNER JOIN contracts cn
+    JOIN contracts cn
         ON co.cont_no = cn.cont_no
 
-    INNER JOIN municipalities m
+    JOIN municipalities m
         ON co.muncode = m.muncode
 
     WHERE
@@ -168,13 +168,13 @@ export async function getReport3({
 
     FROM progress p
 
-    INNER JOIN contracts c
+    JOIN contracts c
         ON p.con_no = c.con_no
 
-    INNER JOIN projects pr
+    JOIN projects pr
         ON c.proj_no = pr.proj_no
 
-    INNER JOIN contractors ct
+    JOIN contractors ct
         ON c.cont_no = ct.cont_no
 
     WHERE
@@ -200,6 +200,7 @@ export async function getReport3({
   return rows;
 }
 
+// values = [dateFrom, dateTo, con_no, proj_no, severity, actstat, minActions]
 // values = [dateFrom, dateTo, con_no, proj_no, severity, actstat, minActions]
 export async function getReport4({
   dateFrom = '1000-01-01',
@@ -233,16 +234,16 @@ export async function getReport4({
         rst.name AS Action_State_Name,
 
         COUNT(DISTINCT cor.act_no) AS Action_Count,
-        COUNT(DISTINCT ri.insp_no) AS Originating_Routine_Inspection_Count
+        COUNT(DISTINCT i.insp_no) AS Originating_Routine_Inspection_Count
 
     FROM corrections cor
 
-    JOIN routine_insp ri
-        ON ri.act_no = cor.act_no
-
     JOIN inspections i
-        ON i.insp_no = ri.insp_no
+        ON i.insp_no = cor.insp_no
         AND i.insptype = 'Routine'
+
+    JOIN routine_insp ri
+        ON ri.insp_no = i.insp_no
 
     JOIN contracts con
         ON con.con_no = i.con_no
