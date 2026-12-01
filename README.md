@@ -36,7 +36,7 @@ Queries are all stored in service modules. Routers generally have the same struc
 - **Filters**: The filter fields to be used for making special requests or specific filtered requests to the server as well as corresponding human-readable labels and input types. This differs from the columns as certain things like dates require ranges while things with preset values such as status need to be a dropdown.
 
 Responses follow this general JSON format:
-```json
+```javascript
 {
   /* metadata and pertinent information */
   header: { 
