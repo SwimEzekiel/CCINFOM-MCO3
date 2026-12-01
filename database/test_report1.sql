@@ -45,14 +45,15 @@
 SELECT  p.proj_no AS Project_Reference, 
 		projname AS Project_Name,
 		worktype AS Work_Type, 
-		projstat AS Current_Status, 
+		r.name AS Current_Status, 
 		budget AS Current_Budget, 
         COUNT(c.con_no) AS Award_Count,
 		COUNT(DISTINCT cont_no) AS Distinct_Contractors,
 		SUM(amount) AS Summed_Contract_Amounts
 FROM  projects p LEFT JOIN contracts c ON p.proj_no = c.proj_no
+					  JOIN ref_projstat r on r.projstat_code = p.projstat
 WHERE awarddt BETWEEN ? AND ?
 		AND worktype = ?
-		AND muncode = (baka pwede magsubquery dito)
-HAVING Award_Count > ? (cannot be negative)
-ORDER BY Award_Count DESC, Project_Reference
+		AND muncode = ? -- (baka pwede magsubquery dito)
+HAVING Award_Count > ? -- (cannot be negative)
+ORDER BY Award_Count DESC, Project_Reference;
