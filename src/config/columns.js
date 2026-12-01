@@ -137,13 +137,13 @@ export const progressReportColumns = [
 // Keys match the aliases returned by getReport4().
 
 export const correctionReportColumns = [
-  { key: 'contract_no',                    label: 'Contract Reference' },
-  { key: 'project_no',                     label: 'Project Reference' },
-  { key: 'project_name',                   label: 'Project Name' },
-  { key: 'severity_code',                  label: 'Severity Code' },
-  { key: 'severity_name',                  label: 'Severity' },
-  { key: 'action_state_code',              label: 'Action State Code' },
-  { key: 'action_state_name',              label: 'Action State' },
-  { key: 'action_count',                   label: 'Corrective Actions',        type: 'integer' },
-  { key: 'originating_routine_insp_count', label: 'Originating Routine Inspections', type: 'integer' }
+  { key: 'Project_Name',                        label: 'Project Name' },
+  { key: 'Contract_Reference',                  label: 'Contract Reference' },
+  { key: 'Project_Reference',                   label: 'Project Reference' },
+  { key: 'Severity_Code',                       label: 'Severity Code' },
+  { key: 'Severity_Name',                       label: 'Severity' },
+  { key: 'Action_State_Code',                   label: 'Action State Code' },
+  { key: 'Action_State_Name',                   label: 'Action State' },
+  { key: 'Action_Count',                        label: 'Action Count',                       type: 'integer' },
+  { key: 'Originating_Routine_Inspection_Count', label: 'Originating Routine Inspections',   type: 'integer' }
 ];

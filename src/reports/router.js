@@ -84,20 +84,18 @@ export async function reportRoutes(app) {
 
     const response = {
       header: {
-        title: 'Contractor Registration & Awards',
-        description: 'Approved projects with the contracts awarded in the selected period.',
-        key: 'project_no',
+        title: 'Corrective Action Summary',
+        description: 'Summary of corrective actions grouped by contract, project, severity, and action status, based on originating routine inspections.',
+        key: null,
         editable: false,
 
         emptyMessage:
-          'No approved projects matched your filters. Check that the award date range is ' +
-          'correct, that projects were approved on or before the end date, and whether the ' +
-          'minimum award count is excluding projects with fewer awards (set it to 0 to ' +
-          'include approved projects with no awards in the period).',
+          'No corrective actions matched your filters. Check the inspection date range, ' +
+          'contract, project, severity, action status, and minimum action count.',
 
         columns: correctionReportColumns,
         fields: [],
-        filters: correctionReportFilters,
+        filters: correctionReportFilters
       },
       body: rows
     };

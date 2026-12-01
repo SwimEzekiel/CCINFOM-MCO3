@@ -39,14 +39,14 @@
 	HAVING Award_Count > ? (cannot be negative)
 
     ORDER BY Award_Count DESC, Project_Reference
-    
+
     GROUP BY p.proj_no
 */
-SELECT  p.proj_no AS Project_Reference, 
+SELECT  p.proj_no AS Project_Reference,
 		projname AS Project_Name,
-		worktype AS Work_Type, 
-		projstat AS Current_Status, 
-		budget AS Current_Budget, 
+		worktype AS Work_Type,
+		projstat AS Current_Status,
+		budget AS Current_Budget,
         COUNT(c.con_no) AS Award_Count,
 		COUNT(DISTINCT cont_no) AS Distinct_Contractors,
 		SUM(amount) AS Summed_Contract_Amounts
