@@ -22,7 +22,7 @@ export async function insertProject(name) {
             VALUES (?)`, [name])
 }
 
-// INSPECTIONS
+// getting all contracts
 export async function getContracts() {
   const [rows] = await pool.query(`
     SELECT con_no, proj_no, cont_no, constat, siteeng
@@ -31,6 +31,8 @@ export async function getContracts() {
   return rows
 }
 
+// adds new inspection records to not just inspections table,
+// but also either routine_insp or verify_insp
 export async function addVisit(visit) {
   const {
     insp_no,
@@ -88,10 +90,12 @@ export async function addVisit(visit) {
   }
 }
 
+// gets all records from inspections, but limited to 10 rows
 export async function getInspections() {
   return await pool.query(`SELECT * FROM inspections LIMIT 10`)
 }
 
+// updates a routine_insp record
 export async function updateRoutine(insp_no, {weather, access}) {
   const [rows] = await pool.query(`
     SELECT i.insp_no
@@ -131,6 +135,7 @@ export async function updateRoutine(insp_no, {weather, access}) {
   return {insp_no, affectedRows: result.affectedRows}
 }
 
+// updates a record from verify_insp
 export async function updateVerify(insp_no, {act_no, evidref, verdict}) {
   const [rows] = await pool.query(`
     SELECT i.insp_no
@@ -174,6 +179,7 @@ export async function updateVerify(insp_no, {act_no, evidref, verdict}) {
   return {insp_no, affectedRows: result.affectedRows}
 }
 
+// deletes an inspection record
 export async function deleteVisit(insp_no) {
   const connection = await pool.getConnection()
 
@@ -235,7 +241,9 @@ export async function deleteVisit(insp_no) {
   }
 }
 
-// CORRECTIVE
+// looks for inspections based on filters:
+// insp_no, con_no, proj_no, cont_no, date ranges,
+// type of inspection, act_no, insp_by
 export async function searchVisits(filters = {}) {
   const {
     insp_no,
@@ -319,6 +327,7 @@ export async function searchVisits(filters = {}) {
   return rows;
 }
 
+// gets an inspection record based on given inspection id
 export async function getVisitById(insp_no) {
   const [rows] = await pool.query(
     `SELECT
@@ -357,9 +366,11 @@ export async function getVisitById(insp_no) {
     [insp_no]
   );
 
+  // returns null if rows[0] is null or undefined
   return rows[0] ?? null;
 }
 
+// creates a new corrections record
 export async function createIssueUnderRoutine({
   insp_no,
   act_no,
@@ -403,6 +414,8 @@ export async function createIssueUnderRoutine({
   }
 }
 
+// looks for a record in corrections given filters:
+// act_no, insp_no, con_no, severity, due date range, actstat
 export async function searchCorrections(filters = {}) {
   const {
     act_no,
@@ -476,6 +489,7 @@ export async function searchCorrections(filters = {}) {
   return rows;
 }
 
+// gets all records of corrections given act_no
 export async function getVerificationHistory(act_no) {
   const [actionRows] = await pool.query(
     `SELECT
@@ -521,6 +535,8 @@ export async function getVerificationHistory(act_no) {
   };
 }
 
+// deletes a record from correction, but 
+// only if there are no verification records that exist
 export async function deleteErroneousAction(act_no) {
   const conn = await pool.getConnection();
 
@@ -561,6 +577,8 @@ export async function deleteErroneousAction(act_no) {
   }
 }
 
+// gets report 4, which reviews corrective issues that arose from
+// routine inspection visits within a given date range
 export async function getReport4(params = {}) {
   const {
     dateFrom,
