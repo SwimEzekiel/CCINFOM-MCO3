@@ -142,7 +142,21 @@ document.addEventListener('alpine:init', () => {
     },
 
     recordId(item) {
-      return item?.id ?? item?.[this.header.key];
+      if (item?.id !== undefined) return item.id;
+
+      const keys = Array.isArray(this.header.key)
+        ? this.header.key
+        : [this.header.key];
+
+      return keys.map(key => item?.[key]);
+    },
+
+    recordUrl(id) {
+      const ids = Array.isArray(id) ? id : [id];
+
+      return `${this.activeTab.route}/${ids
+        .map(value => encodeURIComponent(value))
+        .join('/')}`;
     },
 
     // open the form modal
@@ -167,7 +181,7 @@ document.addEventListener('alpine:init', () => {
       this.loading = true;
 
       try {
-        const record = await request(`${this.activeTab.route}/${encodeURIComponent(this.editingId)}`);
+        const record = await request(this.recordUrl(this.editingId));
 
         this.form = { ...record };
         this.modalOpen = true;
@@ -215,7 +229,7 @@ document.addEventListener('alpine:init', () => {
 
         const url = isCreate
           ? this.activeTab.route
-          : `${this.activeTab.route}/${encodeURIComponent(this.editingId)}`;
+          : this.recordUrl(this.editingId);
 
         await request(url, { method: isCreate ? 'POST' : 'PUT', body: JSON.stringify(body) });
 
@@ -246,7 +260,7 @@ document.addEventListener('alpine:init', () => {
       this.loading = true;
 
       try {
-        await request(`${this.activeTab.route}/${encodeURIComponent(recordId)}`, { method: 'DELETE' });
+        await request(this.recordUrl(recordId), { method: 'DELETE' });
 
         this.notice = 'Record deleted.';
         await this.loadPage();
