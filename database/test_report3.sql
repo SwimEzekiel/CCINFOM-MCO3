@@ -1,32 +1,25 @@
 SELECT
-    p.con_no AS contract_no,
-    p.rpt_no AS report_no,
-    con.proj_no AS project_no,
-    pr.projname AS project_name,
-    con.cont_no AS contractor_no,
-    c.contname AS contractor_name,
-    p.periodfr AS period_from,
-    p.periodto AS period_to,
-    p.submitdt AS submission_date,
-    p.planpct AS planned_pct,
-    p.actpct AS submitted_pct,
-    (p.planpct - p.actpct) AS planned_minus_submitted_pts,
-    p.remarks
-FROM progress p
-INNER JOIN contracts con
-    ON con.con_no = p.con_no
-INNER JOIN projects pr
-    ON pr.proj_no = con.proj_no
-INNER JOIN contractors c
-    ON c.cont_no = con.cont_no
-WHERE p.submitdt >= ?
-  AND p.submitdt <= ?
-  AND p.con_no = COALESCE(NULLIF(?, ''), p.con_no)
-  AND con.proj_no = COALESCE(NULLIF(?, ''), con.proj_no)
-  AND con.cont_no = COALESCE(NULLIF(?, ''), con.cont_no)
-  AND pr.worktype = COALESCE(NULLIF(?, ''), pr.worktype)
-  AND (? IS NULL OR (p.planpct - p.actpct) >= ?)
+    progress.con_no AS contract_no,
+    progress.rpt_no AS report_no,
+    projects.proj_no AS project_no,
+    projects.projname AS project_name,
+    contractors.cont_no AS contractor_no,
+    contractors.contname AS contractor,
+    progress.periodfr AS period_from,
+    progress.periodto AS period_to,
+    progress.submitdt AS submission_date,
+    progress.planpct AS planned_percentage,
+    progress.actpct AS actual_percentage,
+    (progress.actpct - progress.planpct) AS planned_difference,
+    progress.remarks
+FROM progress
+INNER JOIN contracts
+    ON progress.con_no = contracts.con_no
+INNER JOIN projects
+    ON contracts.proj_no = projects.proj_no
+INNER JOIN contractors
+    ON contracts.cont_no = contractors.cont_no
 ORDER BY
-    p.submitdt DESC,
-    p.con_no ASC,
-    p.rpt_no ASC;
+    progress.submitdt DESC,
+    progress.con_no ASC,
+    progress.rpt_no ASC;
