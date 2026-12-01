@@ -39,18 +39,21 @@
 	HAVING Award_Count > ? (cannot be negative)
     
     ORDER BY Award_Count DESC, Project_Reference
+    
+    GROUP BY p.proj_no
 */
-SELECT p.proj_no AS Project_Reference, 
+SELECT  p.proj_no AS Project_Reference, 
 		projname AS Project_Name,
 		worktype AS Work_Type, 
 		projstat AS Current_Status, 
-		budget AS Current_Budget,
-		COUNT(c.*) AS Award_Count,
+		budget AS Current_Budget, 
+        COUNT(c.con_no) AS Award_Count,
 		COUNT(DISTINCT cont_no) AS Distinct_Contractors,
-		SUM(c.amount) AS Summed_Contract_Amounts
+		SUM(amount) AS Summed_Contract_Amounts
 FROM  projects p LEFT JOIN contracts c ON p.proj_no = c.proj_no
-WHERE awarddt BETWEEN ? AND ?
-		AND worktype = ?
-		AND muncode = (baka pwede magsubquery dito)
-HAVING Award_Count > ? (cannot be negative)
-ORDER BY Award_Count DESC, Project_Reference
+WHERE awarddt BETWEEN "2025-01-01" AND "2026-01-01"
+GROUP BY p.proj_no
+ORDER BY Award_Count DESC, Project_Reference; -- required
+	 -- AND worktype = ? -- optional worktype
+-- 		AND muncode = ? -- baka pwede magsubquery dito and optional
+-- HAVING Award_Count > ? -- cannot be negative and optional
