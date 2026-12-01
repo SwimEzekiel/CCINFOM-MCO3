@@ -16,7 +16,7 @@ export async function progressRoutes(app) {
         title: 'Progress Reports',
         description: 'Contract progress reports',
         // composite primary key (con_no + rpt_no)
-        key: ['contract_no', 'project_no'],
+        key: ['contract_no', 'report_no'],
         editable: true,
 
         columns: progressColumns,
@@ -29,7 +29,7 @@ export async function progressRoutes(app) {
     return reply.code(200).send(response);
   });
 
-  app.get('/api/progress/:id', async (request, reply) => {
+  app.get('/api/progress/:con_no/:rpt_no', async (request, reply) => {
     const { con_no, rpt_no } = request.params;
     const existing = await getProgress(con_no, rpt_no);
 
