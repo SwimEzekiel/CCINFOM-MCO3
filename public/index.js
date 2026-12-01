@@ -6,6 +6,7 @@ import { optionValue, optionLabel, displayValue, money } from './helpers.js';
 
 window.Alpine = Alpine;
 
+// The API may send filters as { key: {...} } or as an array; always work with an array.
 function normalizeFilters(filters) {
   if (Array.isArray(filters)) {
     return filters;
@@ -14,6 +15,7 @@ function normalizeFilters(filters) {
   return Object.entries(filters || {}).map(([key, filter]) => ({ key, ...filter }));
 }
 
+// A lookup endpoint may return [...], { options: [...] }, { body: [...] } or { data: [...] }.
 function normalizeOptions(payload) {
   if (Array.isArray(payload)) {
     return payload;
@@ -61,7 +63,7 @@ document.addEventListener('alpine:init', () => {
     },
 
     // form inputs come from header.fields
-    // keys like project numbers are simply never listed there, so they can't be typed in
+    // keys like project numbers are simply never listed there, so they can't be typed in.
     get formFields() {
       return (this.header.fields || []).filter((field) => !field.readonly);
     },
@@ -91,7 +93,7 @@ document.addEventListener('alpine:init', () => {
       this.header = { ...EMPTY_HEADER };
       this.items = [];
       this.filterValues = {};
-      this.lookups = {};
+      this.lookups = {}; // refetch dropdown options so they're fresh per tab
       this.search = '';
       this.error = '';
       this.notice = '';
@@ -172,12 +174,36 @@ document.addEventListener('alpine:init', () => {
     },
 
     // open the form modal
-    openForm(mode, item = null) {
+    // create a blank form. edit/view: fetch the raw record (keyed by field keys) so every input prefills
+    async openForm(mode, item = null) {
       this.modalMode = mode;
       this.editingId = item ? this.recordId(item) : null;
-      this.form = item ? { ...item } : {};
       this.formErrors = {};
-      this.modalOpen = true;
+      this.error = '';
+
+      if (!item) {
+        this.form = {};
+        this.modalOpen = true;
+        return;
+      }
+
+      if (this.editingId === null || this.editingId === undefined) {
+        this.error = 'Unable to determine record key.';
+        return;
+      }
+
+      this.loading = true;
+
+      try {
+        const record = await request(`${this.activeTab.route}/${encodeURIComponent(this.editingId)}`);
+
+        this.form = { ...record };
+        this.modalOpen = true;
+      } catch (error) {
+        this.error = error.message || 'Unable to load record.';
+      } finally {
+        this.loading = false;
+      }
     },
 
     // close the form modal

@@ -15,7 +15,7 @@ export async function contractorRoutes(app) {
       header: {
         title: 'Contractors',
         description: 'Registered contractors',
-        key: 'cont_no',
+        key: 'contractor_no',
         editable: true,
 
         columns: contractorColumns,
@@ -27,6 +27,17 @@ export async function contractorRoutes(app) {
 
     return reply.code(200).send(response);
   });
+
+  app.get('/api/contractors/:id', async (request, reply) => {
+    const existing = await getContractor(request.params.id);
+
+    if (!existing) {
+      return reply.code(404).send({ message: 'Contractor not found' });
+    }
+
+    return reply.code(200).send(existing);
+  });
+
 
   // POST: create contractor
   app.post('/api/contractors', { schema: validateContractor }, async (request, reply) => {

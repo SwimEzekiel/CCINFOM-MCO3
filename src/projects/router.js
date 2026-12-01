@@ -14,7 +14,7 @@ export async function projectRoutes(app) {
       header: {
         title: 'Projects',
         description: 'Infrastructure projects',
-        key: 'proj_no',
+        key: 'project_no',
         editable: true,
 
         // just get keys of first instance
@@ -29,6 +29,16 @@ export async function projectRoutes(app) {
     // console.log(JSON.stringify(response, null, 4))
 
     return reply.code(200).send(response);
+  });
+
+  app.get('/api/projects/:id', async (request, reply) => {
+    const existing = await getProject(request.params.id);
+
+    if (!existing) {
+      return reply.code(404).send({ message: 'Project not found' });
+    }
+
+    return reply.code(200).send(existing);
   });
 
   // POST: create project

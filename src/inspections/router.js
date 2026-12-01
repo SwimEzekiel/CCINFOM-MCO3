@@ -15,7 +15,7 @@ export async function inspectionRoutes(app) {
       header: {
         title: 'Inspections',
         description: 'Site inspections',
-        key: 'insp_no',
+        key: 'inspection_no',
         editable: true,
 
         columns: inspectionColumns,
@@ -26,6 +26,16 @@ export async function inspectionRoutes(app) {
     };
 
     return reply.code(200).send(response);
+  });
+
+  app.get('/api/inspections/:id', async (request, reply) => {
+    const existing = await getInspection(request.params.id);
+
+    if (!existing) {
+      return reply.code(404).send({ message: 'Inspection not found' });
+    }
+
+    return reply.code(200).send(existing);
   });
 
   // POST: create inspection

@@ -11,7 +11,7 @@ import { contractRoutes } from './contracts/router.js';
 import { progressRoutes } from './progress/router.js';
 import { inspectionRoutes } from './inspections/router.js';
 import { correctionRoutes } from './corrections/router.js';
-import { lookupRoutes } from './lookups/router.js';
+import { lookupRoutes } from './utils/lookups.js';
 
 // config
 

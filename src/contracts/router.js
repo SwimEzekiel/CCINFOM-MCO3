@@ -15,7 +15,7 @@ export async function contractRoutes(app) {
       header: {
         title: 'Contracts',
         description: 'Project contracts',
-        key: 'con_no',
+        key: 'contract_no',
         editable: true,
 
         columns: contractColumns,
@@ -26,6 +26,16 @@ export async function contractRoutes(app) {
     };
 
     return reply.code(200).send(response);
+  });
+
+  app.get('/api/contracts/:id', async (request, reply) => {
+    const existing = await getContract(request.params.id);
+
+    if (!existing) {
+      return reply.code(404).send({ message: 'Contract not found' });
+    }
+
+    return reply.code(200).send(existing);
   });
 
   // POST: create contract
