@@ -1,5 +1,29 @@
 import { correctionFilters } from '../config/filters.js';
 import { pool } from '../db.js';
+import { validateCorrectionBusinessRules } from './validator.js';
+
+async function assertSatisfactoryVerificationForClosure(actNo, doneDt, closeDt) {
+  const [rows] = await pool.query(
+    `SELECT 1
+     FROM verify_insp v
+     JOIN inspections i
+       ON i.insp_no = v.insp_no
+     WHERE v.act_no = ?
+       AND v.verdict = 'SA'
+       AND i.inspdate = ?
+       AND i.inspdate > ?
+     LIMIT 1`,
+    [actNo, closeDt, doneDt]
+  );
+
+  if (rows.length === 0) {
+    const err = new Error(
+      'Cannot mark correction as Closed without a Satisfactory (SA) verification inspection dated on close_dt and after done_dt.'
+    );
+    err.statusCode = 400;
+    throw err;
+  }
+}
 
 export async function getAllCorrections(query = {}) {
   const conditions = [];
@@ -23,7 +47,7 @@ export async function getAllCorrections(query = {}) {
   const [rows] = await pool.query(`
     SELECT
       cor.issue,
-      cor.act_no AS correction_no,
+      cor.act_no,
       DATE_FORMAT(cor.due_date, '%b %e, %Y') AS due_date,
       DATE_FORMAT(cor.done_dt, '%b %e, %Y') AS completed_date,
       DATE_FORMAT(cor.close_dt, '%b %e, %Y') AS closed_date,
@@ -47,11 +71,8 @@ export async function getAllCorrections(query = {}) {
     LEFT JOIN routine_insp ri
       ON cor.act_no = ri.act_no
 
-    LEFT JOIN verify_insp vi
-      ON cor.act_no = vi.act_no
-
     LEFT JOIN inspections i
-      ON i.insp_no = COALESCE(ri.insp_no, vi.insp_no)
+      ON i.insp_no = ri.insp_no
 
     LEFT JOIN contracts con
       ON i.con_no = con.con_no
@@ -66,7 +87,6 @@ export async function getAllCorrections(query = {}) {
 
   return rows;
 }
-
 export async function getCorrection(id) {
   const [rows] = await pool.query(
     `SELECT *
@@ -77,8 +97,10 @@ export async function getCorrection(id) {
 }
 
 export async function insertCorrection(body) {
+  validateCorrectionBusinessRules(body);
+
   const {
-    issue, due_date, done_dt,
+    insp_no, issue, due_date, done_dt,
     close_dt, response, severity, actstat
   } = body;
 
@@ -91,15 +113,19 @@ export async function insertCorrection(body) {
 
     const act_no = `ACT-${String((last ?? 0) + 1).padStart(3, '0')}`;
 
+    if (actstat === 'CL') {
+      await assertSatisfactoryVerificationForClosure(act_no, done_dt, close_dt);
+    }
+
     try {
       const [result] = await pool.query(`
         INSERT INTO corrections (
-          act_no, issue, due_date, done_dt,
+          act_no, insp_no, issue, due_date, done_dt,
           close_dt, response, severity, actstat
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
       `, [
-        act_no, issue, due_date, done_dt ?? null,
+        act_no, insp_no ?? null, issue, due_date, done_dt ?? null,
         close_dt ?? null, response ?? null, severity, actstat
       ]);
 
@@ -111,14 +137,21 @@ export async function insertCorrection(body) {
 }
 
 export async function updateCorrection(id, body) {
+  validateCorrectionBusinessRules(body);
+
   const {
-    issue, due_date, done_dt,
+    insp_no, issue, due_date, done_dt,
     close_dt, response, severity, actstat
   } = body;
+
+  if (actstat === 'CL') {
+    await assertSatisfactoryVerificationForClosure(id, done_dt, close_dt);
+  }
 
   const [result] = await pool.query(`
     UPDATE corrections
     SET
+      insp_no = COALESCE(?, insp_no),
       issue = ?,
       due_date = ?,
       done_dt = ?,
@@ -128,7 +161,7 @@ export async function updateCorrection(id, body) {
       actstat = ?
     WHERE act_no = ?
   `, [
-    issue, due_date, done_dt ?? null,
+    insp_no ?? null, issue, due_date, done_dt ?? null,
     close_dt ?? null, response ?? null, severity, actstat,
     id
   ]);

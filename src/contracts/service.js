@@ -75,6 +75,15 @@ export async function insertContract(body) {
     const con_no = `CON-${year}-${String((last ?? 0) + 1).padStart(3, '0')}`;
 
     try {
+      const award = new Date(awarddt)
+      const plan = new Date(endplan)
+      const act = new Date(endact)
+      const now = new Date()
+
+      if (plan < now || act < now) throw new Error("End in past")
+      if (award > now) throw new Error("Award in future")
+      if (constat == 'C' && endact == null) throw new Error("Completed without endact")
+      
       const [result] = await pool.query(`
         INSERT INTO contracts (
           con_no, proj_no, cont_no,
@@ -90,7 +99,7 @@ export async function insertContract(body) {
 
       return { ...result, con_no };
     } catch (error) {
-      if (error.code !== 'ER_DUP_ENTRY' || attempt === 2) throw error;
+      console.log(error.message)
     }
   }
 }
@@ -101,6 +110,19 @@ export async function updateContract(id, body) {
     awarddt, startdt, endplan, amount, endact,
     siteeng, constat
   } = body;
+
+  try {
+    const award = new Date(awarddt)
+    const plan = new Date(endplan)
+    const act = new Date(endact)
+    const now = new Date()
+
+    if (plan < now || act < now) throw new Error("End in past")
+    if (award > now) throw new Error("Award in future")
+    if (constat == 'C' && endact == null) throw new Error("Completed without endact")
+  } catch (error) {
+    console.log(error.message)
+  }
 
   const [result] = await pool.query(`
     UPDATE contracts

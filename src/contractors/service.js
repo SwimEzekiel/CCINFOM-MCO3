@@ -41,8 +41,8 @@ export async function getAllContractors(query = {}) {
 
     ORDER BY
       ctr.contname ASC,
-      ctr.regdate DESC,
-      ctr.cont_no ASC
+      ctr.cont_no DESC,
+      ctr.regdate DESC
   `, values);
 
   return rows;
@@ -59,22 +59,39 @@ export async function getContractor(id) {
 
 export async function insertContractor(body) {
   const {
-    cont_no, contname, regref, address,
+    contname, regref, address,
     contact, phone, regdate, muncode
   } = body;
 
-  const [result] = await pool.query(`
-    INSERT INTO contractors (
-      cont_no, contname, regref, address,
-      contact, phone, regdate, muncode
-    )
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-  `, [
-    cont_no, contname, regref ?? null, address,
-    contact, phone ?? null, regdate, muncode
-  ]);
+  // retry in case two requests grab the same number at the same time
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const [[{ last }]] = await pool.query(`
+      SELECT MAX(CAST(SUBSTRING_INDEX(cont_no, '-', -1) AS UNSIGNED)) AS last
+      FROM contractors
+      WHERE cont_no LIKE 'CT-%'
+    `);
 
-  return result;
+    const cont_no = `CT-${String((last ?? 0) + 1).padStart(3, '0')}`;
+
+    try {
+      const [result] = await pool.query(`
+        INSERT INTO contractors (
+          cont_no, contname, regref, address,
+          contact, phone, regdate, muncode
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      `, [
+        cont_no, contname, regref ?? null, address,
+        contact, phone ?? null, regdate, muncode
+      ]);
+
+      return { ...result, cont_no };
+    } catch (error) {
+      if (error.code !== 'ER_DUP_ENTRY' || attempt === 2) {
+        throw error;
+      }
+    }
+  }
 }
 
 export async function updateContractor(id, body) {

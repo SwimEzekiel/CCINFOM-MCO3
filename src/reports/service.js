@@ -237,11 +237,11 @@ export async function getReport4({
 
     FROM corrections cor
 
-    JOIN routine_insp ri
+    LEFT JOIN routine_insp ri
         ON ri.act_no = cor.act_no
 
     JOIN inspections i
-        ON i.insp_no = ri.insp_no
+        ON i.insp_no = COALESCE(cor.insp_no, ri.insp_no)
         AND i.insptype = 'Routine'
 
     JOIN contracts con

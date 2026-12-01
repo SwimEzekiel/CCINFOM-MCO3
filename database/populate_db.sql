@@ -452,25 +452,19 @@ GROUP BY p.proj_no, p.budget
 HAVING SUM(c.amount) > p.budget;
 
 
--- =====================================================================
--- OPTIONAL (commented out): record the originating routine inspection.
--- The scenario says each action must come from a routine visit, but the
--- DDL has no column for it. If you add one, this loads the origins used
--- in the comments above.
--- =====================================================================
--- ALTER TABLE `G13_floodproj`.`corrections`
---   ADD COLUMN `insp_no` VARCHAR(24) NULL,
---   ADD CONSTRAINT `fk_corrections_inspections1`
---     FOREIGN KEY (`insp_no`) REFERENCES `G13_floodproj`.`inspections` (`insp_no`);
---
--- UPDATE corrections c
--- JOIN (SELECT 'ACT-001' AS a, 'INSP-001' AS i UNION ALL SELECT 'ACT-002','INSP-003'
---       UNION ALL SELECT 'ACT-003','INSP-007' UNION ALL SELECT 'ACT-004','INSP-010'
---       UNION ALL SELECT 'ACT-005','INSP-014' UNION ALL SELECT 'ACT-006','INSP-016'
---       UNION ALL SELECT 'ACT-007','INSP-018' UNION ALL SELECT 'ACT-008','INSP-019'
---       UNION ALL SELECT 'ACT-009','INSP-020' UNION ALL SELECT 'ACT-010','INSP-022'
---       UNION ALL SELECT 'ACT-011','INSP-024' UNION ALL SELECT 'ACT-012','INSP-026'
---       UNION ALL SELECT 'ACT-013','INSP-029' UNION ALL SELECT 'ACT-014','INSP-031'
---       UNION ALL SELECT 'ACT-015','INSP-033' UNION ALL SELECT 'ACT-016','INSP-035') m
---   ON m.a = c.act_no
--- SET c.insp_no = m.i;
+ALTER TABLE `G13_floodproj`.`corrections`
+  ADD COLUMN `insp_no` VARCHAR(24) NULL,
+  ADD CONSTRAINT `fk_corrections_inspections1`
+    FOREIGN KEY (`insp_no`) REFERENCES `G13_floodproj`.`inspections` (`insp_no`);
+
+UPDATE corrections c
+JOIN (SELECT 'ACT-001' AS a, 'INSP-001' AS i UNION ALL SELECT 'ACT-002','INSP-003'
+      UNION ALL SELECT 'ACT-003','INSP-007' UNION ALL SELECT 'ACT-004','INSP-010'
+      UNION ALL SELECT 'ACT-005','INSP-014' UNION ALL SELECT 'ACT-006','INSP-016'
+      UNION ALL SELECT 'ACT-007','INSP-018' UNION ALL SELECT 'ACT-008','INSP-019'
+      UNION ALL SELECT 'ACT-009','INSP-020' UNION ALL SELECT 'ACT-010','INSP-022'
+      UNION ALL SELECT 'ACT-011','INSP-024' UNION ALL SELECT 'ACT-012','INSP-026'
+      UNION ALL SELECT 'ACT-013','INSP-029' UNION ALL SELECT 'ACT-014','INSP-031'
+      UNION ALL SELECT 'ACT-015','INSP-033' UNION ALL SELECT 'ACT-016','INSP-035') m
+  ON m.a = c.act_no
+SET c.insp_no = m.i;

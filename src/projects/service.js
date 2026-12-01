@@ -48,7 +48,7 @@ export async function getAllProjects(query = {}) {
     JOIN provinces ON projects.provcode = provinces.provcode
 
     ${where}
-    ORDER BY projects.projname DESC, projects.apprdate DESC, projects.proj_no ASC
+    ORDER BY projects.apprdate DESC, projects.proj_no ASC
   `, values);
 
   return rows;
@@ -91,6 +91,30 @@ export async function insertProject(body) {
     const proj_no = `PRJ-${year}-${String((last ?? 0) + 1).padStart(3, '0')}`;
 
     try {
+      const appr = new Date(apprdate)
+      const now = new Date()
+
+      if (appr > now) throw new Error("MALI YUNG APPR")
+
+      try {
+        if (projstat == 'CO' && (compdate == null || accptref == null))
+          throw new Error("Ders a problem")
+        if (compdate > now)
+          throw new Error()
+      } catch (error) {
+        if (compdate == null)
+          throw new Error("Marked completed but no completion date.")
+        else if (accptref == null)
+          throw new Error("Marked completed but no acceptance reference.")
+        else
+          throw new Error("Completion in future")
+      }
+
+      if (compdate != null) {
+        const comp = new Date(compdate)
+        if (comp < appr) throw new Error("MALI YUNG COMPDATEE")
+      }
+
       const [result] = await pool.query(`
         INSERT INTO projects (
           proj_no, projname, worktype, location, scope,
@@ -108,6 +132,8 @@ export async function insertProject(body) {
     } catch (error) {
       if (error.code !== 'ER_DUP_ENTRY' || attempt === 2) {
         throw error;
+      } else {
+        throw error
       }
     }
   }
@@ -127,6 +153,15 @@ export async function updateProject(id, body) {
     provcode,
     projstat
   } = body;
+
+  try {
+    if (projstat == 'CO' && (compdate == null || accptref == null)) throw new Error("Ders a problem")
+    if (compdate > now) throw new Error()
+  } catch (error) {
+    if (compdate == null) throw new Error("Marked completed but no completion date.")
+    else if (accptref == null) throw new Error("Marked completed but no acceptance reference.")
+    else throw new Error("Completion in future")
+  }
 
   const [result] = await pool.query(`
     UPDATE projects

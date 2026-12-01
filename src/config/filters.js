@@ -24,12 +24,6 @@ export const projectFilters = {
     type: 'select',
     options: ['Drainage', 'Riverbank', 'Dike', 'Dredging']
   },
-  location: {
-    column: 'projects.location',
-    operator: 'LIKE',
-    label: 'Location',
-    type: 'text'
-  },
   muncode: {
     column: 'projects.muncode',
     label: 'Municipality',
@@ -59,22 +53,6 @@ export const projectFilters = {
     operator: '<=',
     label: 'Approval Date To',
     type: 'date'
-  },
-  budget_min: {
-    column: 'projects.budget',
-    operator: '>=',
-    label: 'Minimum Budget',
-    type: 'number',
-    min: 0,
-    step: 0.01
-  },
-  budget_max: {
-    column: 'projects.budget',
-    operator: '<=',
-    label: 'Maximum Budget',
-    type: 'number',
-    min: 0,
-    step: 0.01
   }
 };
 
@@ -82,49 +60,50 @@ export const projectFilters = {
 // CONTRACTORS
 
 export const contractorFilters = {
-  cont_no: {
-    column: 'contractors.cont_no',
+  con_no: {
+    column: 'ctr.cont_no',
     label: 'Contractor Reference',
-    type: 'text'
-  },
-  contname: {
-    column: 'contractors.contname',
-    operator: 'LIKE',
-    label: 'Contractor Name',
-    type: 'text'
+    type: 'select',
+    optionsSource: '/api/lookups/contractors'
   },
   regref: {
-    column: 'contractors.regref',
+    column: 'ctr.regref',
     operator: 'LIKE',
     label: 'Registration Reference',
     type: 'text'
   },
-  address: {
-    column: 'contractors.address',
-    operator: 'LIKE',
-    label: 'Address',
-    type: 'text'
-  },
   contact: {
-    column: 'contractors.contact',
+    column: 'ctr.contact',
     operator: 'LIKE',
     label: 'Contact Person',
     type: 'text'
   },
+  address: {
+    column: 'ctr.address',
+    operator: 'LIKE',
+    label: 'Address',
+    type: 'text'
+  },
   muncode: {
-    column: 'contractors.muncode',
+    column: 'ctr.muncode',
     label: 'Municipality',
     type: 'select',
     optionsSource: '/api/lookups/municipalities'
   },
+  phone: {
+    column: 'ctr.phone',
+    operator: 'LIKE',
+    label: 'Phone',
+    type: 'text'
+  },
   regdate_min: {
-    column: 'contractors.regdate',
+    column: 'ctr.regdate',
     operator: '>=',
     label: 'Registration Date From',
     type: 'date'
   },
   regdate_max: {
-    column: 'contractors.regdate',
+    column: 'ctr.regdate',
     operator: '<=',
     label: 'Registration Date To',
     type: 'date'
@@ -133,22 +112,33 @@ export const contractorFilters = {
 
 
 // CONTRACTS
+/*
+  muncode: {
+    column: 'contractors.muncode',
+    label: 'Municipality',
+    type: 'select',
+    optionsSource: '/api/lookups/municipalities'
+  },
+*/
 
 export const contractFilters = {
   con_no: {
     column: 'contracts.con_no',
     label: 'Contract Reference',
-    type: 'text'
+    type: 'select',
+    optionsSource: '/api/lookups/contracts'
   },
   proj_no: {
     column: 'contracts.proj_no',
     label: 'Project Reference',
-    type: 'text'
+    type: 'select',
+    optionsSource: '/api/lookups/projects'
   },
   cont_no: {
     column: 'contracts.cont_no',
     label: 'Contractor Reference',
-    type: 'text'
+    type: 'select',
+    optionsSource: '/api/lookups/contractors'
   },
   awarddt_min: {
     column: 'contracts.awarddt',
@@ -191,22 +181,6 @@ export const contractFilters = {
     label: 'Contract Status',
     type: 'select',
     optionsSource: '/api/lookups/contract-statuses'
-  },
-  amount_min: {
-    column: 'contracts.amount',
-    operator: '>=',
-    label: 'Minimum Amount',
-    type: 'number',
-    min: 0,
-    step: 0.01
-  },
-  amount_max: {
-    column: 'contracts.amount',
-    operator: '<=',
-    label: 'Maximum Amount',
-    type: 'number',
-    min: 0,
-    step: 0.01
   }
 };
 
@@ -215,14 +189,16 @@ export const contractFilters = {
 
 export const progressFilters = {
   con_no: {
-    column: 'progress.con_no',
+    column: 'contracts.con_no',
     label: 'Contract Reference',
-    type: 'text'
+    type: 'select',
+    optionsSource: '/api/lookups/contracts'
   },
   rpt_no: {
     column: 'progress.rpt_no',
     label: 'Report Reference',
-    type: 'text'
+    type: 'select',
+    optionsSource: '/api/lookups/progress'
   },
   periodfr_min: {
     column: 'progress.periodfr',

@@ -62,6 +62,11 @@ const LOOKUPS = {
     SELECT cont_no AS value, CONCAT(cont_no, ' - ', contname) AS label
     FROM contractors
     ORDER BY contname`,
+  'contractors-ref': `
+    SELECT regref AS value
+    FROM contractors
+    ORDER BY regref
+  `,
 
   'corrective-actions': `
     SELECT act_no AS value, CONCAT(act_no, ' - ', LEFT(issue, 60)) AS label
@@ -73,7 +78,14 @@ const LOOKUPS = {
            CONCAT(contracts.con_no, ' - ', projects.projname) AS label
     FROM contracts
     JOIN projects ON contracts.proj_no = projects.proj_no
-    ORDER BY contracts.con_no`
+    ORDER BY contracts.con_no`,
+
+  'progress': `
+    SELECT progress.rpt_no AS value, CONCAT(rpt_no, ' - ', projects.projname) AS label
+    FROM progress
+    JOIN contracts ON progress.con_no = contracts.con_no
+    JOIN projects ON contracts.proj_no = projects.proj_no
+    ORDER BY contracts.con_no`,
 };
 
 export async function lookupRoutes(app) {

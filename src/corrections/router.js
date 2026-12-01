@@ -6,6 +6,15 @@ import { correctionColumns } from '../config/columns.js';
 import { correctionFields } from '../config/fields.js';
 import { correctionFilters } from '../config/filters.js';
 
+function sendServiceError(error, reply) {
+  if (error.statusCode === 400 || error.code === 'ER_NO_REFERENCED_ROW_2' || error.code === 'ER_ROW_IS_REFERENCED_2') {
+    return reply.code(400).send({
+      message: error.sqlMessage || error.message || 'Invalid corrective action request'
+    });
+  }
+  throw error;
+}
+
 export async function correctionRoutes(app) {
   // GET: list corrective actions with filters
   app.get('/api/corrective-actions', async (request, reply) => {
@@ -15,7 +24,7 @@ export async function correctionRoutes(app) {
       header: {
         title: 'Corrections',
         description: 'Corrective actions',
-        key: 'correction_no',
+        key: 'act_no',
         editable: true,
 
         columns: correctionColumns,
@@ -24,6 +33,8 @@ export async function correctionRoutes(app) {
       },
       body: rows
     };
+
+    // console.log(response);
 
     return reply.code(200).send(response);
   });
@@ -40,12 +51,16 @@ export async function correctionRoutes(app) {
 
   // POST: create correction
   app.post('/api/corrective-actions', { schema: validateCorrection }, async (request, reply) => {
-    await insertCorrection(request.body);
+    try {
+      const created = await insertCorrection(request.body);
 
-    return reply.code(201).send({
-      message: 'Correction created successfully',
-      correction: request.body
-    });
+      return reply.code(201).send({
+        message: 'Correction created successfully',
+        correction: { act_no: created.act_no, ...request.body }
+      });
+    } catch (error) {
+      return sendServiceError(error, reply);
+    }
   });
 
   // PUT: update correction
@@ -60,12 +75,16 @@ export async function correctionRoutes(app) {
       });
     }
 
-    await updateCorrection(id, request.body);
+    try {
+      await updateCorrection(id, request.body);
 
-    return reply.code(200).send({
-      message: 'Correction updated successfully',
-      correction: { act_no: id, ...request.body }
-    });
+      return reply.code(200).send({
+        message: 'Correction updated successfully',
+        correction: { act_no: id, ...request.body }
+      });
+    } catch (error) {
+      return sendServiceError(error, reply);
+    }
   });
 
   // DELETE: remove correction
@@ -80,10 +99,14 @@ export async function correctionRoutes(app) {
       });
     }
 
-    await deleteCorrection(id);
+    try {
+      await deleteCorrection(id);
 
-    return reply.code(200).send({
-      message: 'Correction deleted successfully'
-    });
+      return reply.code(200).send({
+        message: 'Correction deleted successfully'
+      });
+    } catch (error) {
+      return sendServiceError(error, reply);
+    }
   });
 }
