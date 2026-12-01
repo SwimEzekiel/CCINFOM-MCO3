@@ -94,7 +94,15 @@ document.addEventListener('alpine:init', () => {
         const payload = await request(this.activeTab.route + queryString);
 
         // set header and items
-        this.header = { ...EMPTY_HEADER, ...payload.header };
+        this.header = {
+          ...EMPTY_HEADER,
+          ...payload.header,
+          columns: (payload.header?.columns || []).map(column => ({
+            ...column,
+            label: this.activeTab.columnLabels?.[column.key] || column.label
+          }))
+        };
+
         this.items = payload.body || [];
       } catch (error) {
         this.items = [];

@@ -24,6 +24,8 @@ export async function projectRoutes(app) {
       body: rows
     };
 
+    console.log(response);
+
     return reply.code(200).send(response);
   });
 

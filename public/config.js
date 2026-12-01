@@ -77,7 +77,6 @@ export const PROGRESS_FILTERS = [
   { key: 'actpct_max', label: 'Max actual %', type: 'number', min: 0, max: 100 }
 ];
 
-// Based on routine_insp; add the shared `inspections` columns once you have them
 export const INSPECTION_FILTERS = [
   { key: 'insp_no', label: 'Inspection number', type: 'text' },
   { key: 'con_no', label: 'Contract number', type: 'text' },
@@ -107,14 +106,133 @@ export const CORRECTIVE_ACTION_FILTERS = [
   { key: 'close_dt_max', label: 'Closed to', type: 'date' }
 ];
 
+// labels
+
+export const PROJECT_COLUMN_LABELS = {
+  project_no: 'Project No.',
+  project_name: 'Project Name',
+  work_type: 'Work Type',
+  location: 'Location',
+  municipality: 'Municipality',
+  province: 'Province',
+  approval_date: 'Approval Date',
+  budget: 'Budget',
+  completion_date: 'Completion Date',
+  acceptance_reference: 'Acceptance Reference',
+  status: 'Project Status'
+};
+
+export const CONTRACT_COLUMN_LABELS = {
+  contract_no: 'Contract No.',
+  project_no: 'Project No.',
+  project_name: 'Project Name',
+  contractor_no: 'Contractor No.',
+  contractor: 'Contractor',
+  award_date: 'Award Date',
+  start_date: 'Start Date',
+  planned_end: 'Planned End Date',
+  actual_end: 'Actual End Date',
+  contract_amount: 'Contract Amount',
+  site_engineer: 'Site Engineer',
+  status: 'Contract Status'
+};
+
+export const CONTRACTOR_COLUMN_LABELS = {
+  contractor_no: 'Contractor No.',
+  contractor: 'Contractor Name',
+  registration_reference: 'Registration Reference',
+  address: 'Address',
+  contact_person: 'Contact Person',
+  phone: 'Phone',
+  registration_date: 'Registration Date',
+  municipality: 'Municipality'
+};
+
+export const PROGRESS_COLUMN_LABELS = {
+  contract_no: 'Contract No.',
+  project_no: 'Project No.',
+  project_name: 'Project Name',
+  contractor: 'Contractor',
+  report_no: 'Report No.',
+  period_from: 'Period From',
+  period_to: 'Period To',
+  submitted: 'Submitted Date',
+  planned: 'Planned Progress',
+  actual: 'Actual Progress',
+  remarks: 'Remarks'
+};
+
+export const INSPECTION_COLUMN_LABELS = {
+  inspection_no: 'Inspection No.',
+  contract_no: 'Contract No.',
+  project_no: 'Project No.',
+  project_name: 'Project Name',
+  contractor: 'Contractor',
+  inspection_date: 'Inspection Date',
+  inspection_type: 'Inspection Type',
+  inspector: 'Inspector',
+  findings: 'Findings',
+  verified_progress: 'Verified Progress',
+  weather: 'Weather',
+  site_access: 'Site Access',
+  correction_no: 'Correction No.',
+  verdict: 'Verdict',
+  evidence_reference: 'Evidence Reference'
+};
+
+export const CORRECTIVE_ACTION_COLUMN_LABELS = {
+  correction_no: 'Correction No.',
+  issue: 'Issue',
+  due_date: 'Due Date',
+  completed_date: 'Completed Date',
+  closed_date: 'Closed Date',
+  response: 'Response',
+  severity: 'Severity',
+  status: 'Status',
+  inspection_no: 'Inspection No.',
+  project_no: 'Project No.',
+  project_name: 'Project Name',
+  contract_no: 'Contract No.'
+};
+
 export const TABS = [
   // resources
-  { name: 'Projects', route: '/api/projects', filters: PROJECT_FILTERS },
-  { name: 'Contracts', route: '/api/contracts', filters: CONTRACT_FILTERS },
-  { name: 'Contractors', route: '/api/contractors', filters: CONTRACTOR_FILTERS },
-  { name: 'Progress', route: '/api/progress', filters: PROGRESS_FILTERS },
-  { name: 'Inspections', route: '/api/inspections', filters: INSPECTION_FILTERS },
-  { name: 'Corrective actions', route: '/api/corrective-actions', filters: CORRECTIVE_ACTION_FILTERS },
+  {
+    name: 'Projects',
+    route: '/api/projects',
+    filters: PROJECT_FILTERS,
+    columnLabels: PROJECT_COLUMN_LABELS
+  },
+  {
+    name: 'Contractors',
+    route: '/api/contractors',
+    filters: CONTRACTOR_FILTERS,
+    columnLabels: CONTRACTOR_COLUMN_LABELS
+  },
+  {
+    name: 'Contracts',
+    route: '/api/contracts',
+    filters: CONTRACT_FILTERS,
+    columnLabels: CONTRACT_COLUMN_LABELS
+  },
+  {
+    name: 'Progress',
+    route: '/api/progress',
+    filters: PROGRESS_FILTERS,
+    columnLabels: PROGRESS_COLUMN_LABELS
+  },
+  {
+    name: 'Inspections',
+    route: '/api/inspections',
+    filters: INSPECTION_FILTERS,
+    columnLabels: INSPECTION_COLUMN_LABELS
+  },
+  {
+    name: 'Corrective actions',
+    route: '/api/corrective-actions',
+    filters: CORRECTIVE_ACTION_FILTERS,
+    columnLabels: CORRECTIVE_ACTION_COLUMN_LABELS
+  },
 
   // reports
   { name: 'Project & Contract Admin', route: '/api/reports/1' },

@@ -22,9 +22,9 @@ export async function getAllContracts(query = {}) {
 
   const [rows] = await pool.query(`
     SELECT
+      projects.projname AS project_name,
       contracts.con_no AS contract_no,
       projects.proj_no AS project_no,
-      projects.projname AS project_name,
       contractors.cont_no AS contractor_no,
       contractors.contname AS contractor,
       DATE_FORMAT(contracts.awarddt, '%b %e, %Y') AS award_date,

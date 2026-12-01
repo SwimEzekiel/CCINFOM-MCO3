@@ -22,10 +22,10 @@ export async function getAllInspections(query = {}) {
 
   const [rows] = await pool.query(`
     SELECT
+      projects.projname AS project_name,
       inspections.insp_no AS inspection_no,
       inspections.con_no AS contract_no,
       projects.proj_no AS project_no,
-      projects.projname AS project_name,
       contractors.contname AS contractor,
       DATE_FORMAT(inspections.inspdate, '%b %e, %Y') AS inspection_date,
       inspections.insptype AS inspection_type,

@@ -29,8 +29,8 @@ export async function getAllProjects(query = {}) {
 
   const [rows] = await pool.query(`
     SELECT
-      projects.proj_no AS project_no,
       projects.projname AS project_name,
+      projects.proj_no AS project_no,
       projects.worktype AS work_type,
       projects.location,
       municipalities.mun_name AS municipality,

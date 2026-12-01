@@ -22,8 +22,8 @@ export async function getAllContractors(query = {}) {
 
   const [rows] = await pool.query(`
     SELECT
-      contractors.cont_no AS contractor_no,
       contractors.contname AS contractor,
+      contractors.cont_no AS contractor_no,
       contractors.regref AS registration_reference,
       contractors.address,
       contractors.contact AS contact_person,

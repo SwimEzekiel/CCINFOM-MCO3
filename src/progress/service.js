@@ -22,9 +22,9 @@ export async function getAllProgress(query = {}) {
 
   const [rows] = await pool.query(`
     SELECT
+      projects.projname AS project_name,
       progress.con_no AS contract_no,
       projects.proj_no AS project_no,
-      projects.projname AS project_name,
       contractors.contname AS contractor,
       progress.rpt_no AS report_no,
       DATE_FORMAT(progress.periodfr, '%b %e, %Y') AS period_from,

@@ -22,8 +22,8 @@ export async function getAllCorrections(query = {}) {
 
   const [rows] = await pool.query(`
     SELECT
-      corrections.act_no AS correction_no,
       corrections.issue,
+      corrections.act_no AS correction_no,
       DATE_FORMAT(corrections.due_date, '%b %e, %Y') AS due_date,
       DATE_FORMAT(corrections.done_dt, '%b %e, %Y') AS completed_date,
       DATE_FORMAT(corrections.close_dt, '%b %e, %Y') AS closed_date,
