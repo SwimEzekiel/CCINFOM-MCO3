@@ -21,10 +21,24 @@ export async function getAllProgress(query = {}) {
     : '';
 
   const [rows] = await pool.query(`
-    SELECT *
+    SELECT
+      progress.con_no AS contract_no,
+      projects.proj_no AS project_no,
+      projects.projname AS project_name,
+      contractors.contname AS contractor,
+      progress.rpt_no AS report_no,
+      DATE_FORMAT(progress.periodfr, '%b %e, %Y') AS period_from,
+      DATE_FORMAT(progress.periodto, '%b %e, %Y') AS period_to,
+      DATE_FORMAT(progress.submitdt, '%b %e, %Y') AS submitted,
+      CONCAT(FORMAT(progress.planpct, 2), '%') AS planned,
+      CONCAT(FORMAT(progress.actpct, 2), '%') AS actual,
+      progress.remarks
     FROM progress
+    JOIN contracts ON progress.con_no = contracts.con_no
+    JOIN projects ON contracts.proj_no = projects.proj_no
+    JOIN contractors ON contracts.cont_no = contractors.cont_no
     ${where}
-    ORDER BY con_no ASC, periodto DESC, rpt_no ASC
+    ORDER BY progress.con_no ASC, progress.periodto DESC, progress.rpt_no ASC
   `, values);
 
   return rows;

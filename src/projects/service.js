@@ -28,10 +28,26 @@ export async function getAllProjects(query = {}) {
     : '';
 
   const [rows] = await pool.query(`
-    SELECT *
+    SELECT
+      projects.proj_no AS project_no,
+      projects.projname AS project_name,
+      projects.worktype AS work_type,
+      projects.location,
+      municipalities.mun_name AS municipality,
+      provinces.provname AS province,
+      DATE_FORMAT(projects.apprdate, '%b %e, %Y') AS approval_date,
+      FORMAT(projects.budget, 2) AS budget,
+      DATE_FORMAT(projects.compdate, '%b %e, %Y') AS completion_date,
+      projects.accptref AS acceptance_reference,
+      ref_projstat.name AS status
+
     FROM projects
+    JOIN ref_projstat ON projects.projstat = ref_projstat.projstat_code
+    JOIN municipalities ON projects.muncode = municipalities.muncode
+    JOIN provinces ON projects.provcode = provinces.provcode
+
     ${where}
-    ORDER BY apprdate DESC, proj_no ASC
+    ORDER BY projects.apprdate DESC, projects.proj_no ASC
   `, values);
 
   return rows;

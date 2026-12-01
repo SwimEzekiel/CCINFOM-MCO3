@@ -21,10 +21,21 @@ export async function getAllContractors(query = {}) {
     : '';
 
   const [rows] = await pool.query(`
-    SELECT *
+    SELECT
+      contractors.cont_no AS contractor_no,
+      contractors.contname AS contractor,
+      contractors.regref AS registration_reference,
+      contractors.address,
+      contractors.contact AS contact_person,
+      contractors.phone,
+      DATE_FORMAT(contractors.regdate, '%b %e, %Y') AS registration_date,
+      municipalities.mun_name AS municipality
+
     FROM contractors
+    JOIN municipalities ON contractors.muncode = municipalities.muncode
+
     ${where}
-    ORDER BY regdate DESC, cont_no ASC
+    ORDER BY contractors.regdate DESC, contractors.cont_no ASC
   `, values);
 
   return rows;

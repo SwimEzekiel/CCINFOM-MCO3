@@ -21,10 +21,27 @@ export async function getAllContracts(query = {}) {
     : '';
 
   const [rows] = await pool.query(`
-    SELECT *
+    SELECT
+      contracts.con_no AS contract_no,
+      projects.proj_no AS project_no,
+      projects.projname AS project_name,
+      contractors.cont_no AS contractor_no,
+      contractors.contname AS contractor,
+      DATE_FORMAT(contracts.awarddt, '%b %e, %Y') AS award_date,
+      DATE_FORMAT(contracts.startdt, '%b %e, %Y') AS start_date,
+      DATE_FORMAT(contracts.endplan, '%b %e, %Y') AS planned_end,
+      DATE_FORMAT(contracts.endact, '%b %e, %Y') AS actual_end,
+      FORMAT(contracts.amount, 2) AS contract_amount,
+      contracts.siteeng AS site_engineer,
+      ref_constat.name AS status
+
     FROM contracts
+    JOIN projects ON contracts.proj_no = projects.proj_no
+    JOIN contractors ON contracts.cont_no = contractors.cont_no
+    JOIN ref_constat ON contracts.constat = ref_constat.constat_code
+
     ${where}
-    ORDER BY awarddt DESC, con_no ASC
+    ORDER BY contracts.awarddt DESC, contracts.con_no ASC
   `, values);
 
   return rows;

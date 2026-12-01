@@ -21,10 +21,32 @@ export async function getAllCorrections(query = {}) {
     : '';
 
   const [rows] = await pool.query(`
-    SELECT *
+    SELECT
+      corrections.act_no AS correction_no,
+      corrections.issue,
+      DATE_FORMAT(corrections.due_date, '%b %e, %Y') AS due_date,
+      DATE_FORMAT(corrections.done_dt, '%b %e, %Y') AS completed_date,
+      DATE_FORMAT(corrections.close_dt, '%b %e, %Y') AS closed_date,
+      corrections.response,
+      ref_severity.name AS severity,
+      ref_state.name AS status,
+
+      inspections.insp_no AS inspection_no,
+      projects.proj_no AS project_no,
+      projects.projname AS project_name,
+      contracts.con_no AS contract_no
+
     FROM corrections
+    JOIN ref_severity ON corrections.severity = ref_severity.severity_code
+    JOIN ref_state ON corrections.actstat = ref_state.state_code
+
+    LEFT JOIN verify_insp ON corrections.act_no = verify_insp.act_no
+    LEFT JOIN inspections ON verify_insp.insp_no = inspections.insp_no
+    LEFT JOIN contracts ON inspections.con_no = contracts.con_no
+    LEFT JOIN projects ON contracts.proj_no = projects.proj_no
+
     ${where}
-    ORDER BY due_date DESC, act_no ASC
+    ORDER BY corrections.due_date DESC, corrections.act_no ASC
   `, values);
 
   return rows;

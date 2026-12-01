@@ -21,10 +21,39 @@ export async function getAllInspections(query = {}) {
     : '';
 
   const [rows] = await pool.query(`
-    SELECT *
+    SELECT
+      inspections.insp_no AS inspection_no,
+      inspections.con_no AS contract_no,
+      projects.proj_no AS project_no,
+      projects.projname AS project_name,
+      contractors.contname AS contractor,
+      DATE_FORMAT(inspections.inspdate, '%b %e, %Y') AS inspection_date,
+      inspections.insptype AS inspection_type,
+      inspections.insp_by AS inspector,
+      inspections.findings,
+      CONCAT(FORMAT(inspections.verpct, 2), '%') AS verified_progress,
+
+      ref_weather.name AS weather,
+      routine_insp.access AS site_access,
+
+      corrections.act_no AS correction_no,
+      ref_verdict.name AS verdict,
+      verify_insp.evidref AS evidence_reference
+
     FROM inspections
+    JOIN contracts ON inspections.con_no = contracts.con_no
+    JOIN projects ON contracts.proj_no = projects.proj_no
+    JOIN contractors ON contracts.cont_no = contractors.cont_no
+
+    LEFT JOIN routine_insp ON inspections.insp_no = routine_insp.insp_no
+    LEFT JOIN ref_weather ON routine_insp.weather = ref_weather.weather_code
+
+    LEFT JOIN verify_insp ON inspections.insp_no = verify_insp.insp_no
+    LEFT JOIN corrections ON verify_insp.act_no = corrections.act_no
+    LEFT JOIN ref_verdict ON verify_insp.verdict = ref_verdict.verdict_code
+
     ${where}
-    ORDER BY inspdate DESC, insp_no ASC
+    ORDER BY inspections.inspdate DESC, inspections.insp_no ASC
   `, values);
 
   return rows;
